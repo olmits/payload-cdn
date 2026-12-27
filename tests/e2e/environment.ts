@@ -7,7 +7,7 @@ const serverUrl =
 
 function databaseUrl(credentials?: { username: string; password: string }): string {
   const url = new URL(serverUrl)
-  url.pathname = '/payload_cdn_e2e'
+  url.pathname = '/payload_cms_e2e'
   return Object.assign(url, credentials).href
 }
 

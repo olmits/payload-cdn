@@ -1,4 +1,4 @@
-# payload-cdn
+# payload-cms
 
 Several independent websites served by one public application, chosen by domain. Their content is managed in a
 separate [Payload](https://payloadcms.com) CMS. The first site will offer tax calculators for sole proprietors (JDG) in
