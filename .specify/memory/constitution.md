@@ -1,7 +1,8 @@
 # payload-cdn Constitution
 
 This constitution governs a multi-tenant content and tools platform maintained by one developer. One
-Payload CMS and Next.js application serves several independent sites, selected by domain. The first
+public application serves several independent sites, selected by domain. A separate Payload CMS manages
+their content. The first
 tenant offers tax calculators for sole proprietors (JDG) in Poland. A separate invoicing application
 will follow.
 
@@ -26,7 +27,7 @@ delays value and adds code to maintain.
 - Pages MUST NOT call the Payload Local API directly.
 - Tenant isolation MUST be covered by automated tests.
 
-**Rationale**: All sites share one application and one CMS database, so a single missing filter can
+**Rationale**: All sites share one public application and one CMS database, so a single missing filter can
 expose one tenant's content or drafts on another tenant's site. One tested path is easier to keep
 correct than a filter repeated in every page.
 
@@ -70,7 +71,11 @@ Only these dependencies are allowed:
 - Circular dependencies and deep imports are forbidden. Each package MUST expose its public API through
   `exports` in `package.json`.
 - Boundaries MUST be enforced by automated lint rules in CI.
-- Payload and the public sites MUST stay in one Next.js application, `apps/web`.
+- The public sites (`apps/web`) and Payload (`apps/cms`) MUST be separate applications, deployed as separate
+  instances on different hosts.
+- `apps/web` MUST NOT contain the admin interface or the Payload API. Its database credentials MUST be
+  read-only and limited to site content.
+- Public sites MUST keep working while the CMS is unavailable.
 - Invoicing MUST be a separate application with its own database and credentials. It MAY reuse domains
   and services. It MUST NOT access the CMS database.
 - Formulas and financial data MUST NOT be stored in the CMS.
@@ -78,8 +83,10 @@ Only these dependencies are allowed:
   forbidden.
 
 **Rationale**: Keeping business logic free of frameworks lets it be tested quickly and reused by
-invoicing. Boundaries checked by a machine hold up without a second reviewer. Separating invoicing
-limits what a CMS compromise can reach.
+invoicing. Boundaries checked by a machine hold up without a second reviewer. Public sites and the CMS
+differ in load, exposure and risk: apart, each can be scaled, released and secured on its own, and heavy
+traffic or a break-in on one does not directly reach the other. Separating invoicing limits what a CMS
+compromise can reach.
 
 ### V. Privacy by Default
 
@@ -133,8 +140,8 @@ earn its ongoing cost.
 
 ### X. Security by Design (NON-NEGOTIABLE)
 
-OWASP Top 10 is the baseline threat checklist. OWASP ASVS 5.0 is the verification standard: `apps/web`
-MUST meet Level 1 and invoicing MUST meet Level 2.
+OWASP Top 10 is the baseline threat checklist. OWASP ASVS 5.0 is the verification standard:
+`apps/web` and `apps/cms` MUST meet Level 1 and invoicing MUST meet Level 2.
 
 - **Access control**: Access MUST be denied by default. Authorization MUST be enforced on the server for
   every request. Payload Local API calls made on behalf of a user MUST set `overrideAccess: false`.
@@ -217,4 +224,4 @@ Every implementation plan MUST include:
   exceptions they define themselves; anything else requires an amendment.
 - **Compliance review**: Compliance MUST be checked when a plan is written and again before merge.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
+**Version**: 2.0.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27

@@ -23,6 +23,8 @@
 - Q: What should the public see at a new site's address before you decide it's ready to launch? → A: The
   site is reachable by anyone with the address but hidden from search engines, until an administrator
   marks it as launched.
+- Q: Should the public sites and the administration area run as one application? → A: No. They are separate
+  applications, deployed as separate instances on different hosts.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -110,6 +112,7 @@ view both sites.
   "not found". Text from another language is not substituted.
 - An address uses a language prefix the site does not offer, or has no prefix and is not the bare address:
   visitors get "not found".
+- The administration area is unavailable: public sites are not affected.
 - The content store is unavailable: visitors see a generic error page with no technical details.
 - A required setting is missing or invalid: the platform refuses to start and names the setting, without
   printing any secret value.
@@ -160,6 +163,9 @@ view both sites.
 
 - **FR-014**: The administration area MUST be available only at its own dedicated address and only to
   signed-in users.
+- **FR-027**: The public sites and the administration area MUST run as separate applications. Public sites
+  MUST keep working while the administration area is unavailable, and MUST NOT be able to change content or
+  read administrator accounts.
 - **FR-015**: The platform MUST have a single administration role, the administrator, who manages users and
   all sites. Anyone else MUST be refused.
 - **FR-016**: Administrators MUST be able to save drafts and publish start pages.

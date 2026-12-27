@@ -8,7 +8,7 @@ implemented.
 - Node.js 24 (24.22.3 or later)
 - pnpm 12
 - Docker, running, for PostgreSQL
-- Ports 3000 and 5432 free
+- Ports 3000, 3001 and 5432 free
 
 `*.localhost` addresses open on your own machine in current Chrome, Firefox and Edge without extra setup. For
 other tools, add them to `/etc/hosts`.
@@ -17,12 +17,13 @@ other tools, add them to `/etc/hosts`.
 
 ```bash
 pnpm install --frozen-lockfile
-cp .env.example apps/web/.env     # then fill in the values it describes
+cp apps/web/.env.example apps/web/.env
+cp apps/cms/.env.example apps/cms/.env    # then set PAYLOAD_SECRET
 docker compose up -d --wait
 pnpm db:migrate
 pnpm db:seed                      # sample site with a published start page
 pnpm admin:create                 # asks for an email and password
-pnpm dev
+pnpm dev                          # both applications
 ```
 
 ## Story 1: run the platform
@@ -47,7 +48,7 @@ For SC-001, time the setup on a clean checkout. The limit is 15 minutes.
 
 ## Story 3: manage sites
 
-Sign in at `http://admin.localhost:3000/admin`.
+Sign in at `http://admin.localhost:3001/admin`.
 
 | Step | Expected |
 |---|---|
@@ -59,7 +60,8 @@ Sign in at `http://admin.localhost:3000/admin`.
 | Give `jdg.localhost` to the second site | Refused with a clear message |
 | Give `admin.localhost` to the second site | Refused with a clear message |
 | Open `http://jdg.localhost:3000/admin` | 404 |
-| Open `http://admin.localhost:3000/api/start-pages` in a private window | Refused |
+| Open `http://admin.localhost:3001/api/start-pages` in a private window | Refused |
+| Stop only the CMS and reload `http://jdg.localhost:3000` | The site still works |
 | Enter a wrong password five times | The account is locked for 10 minutes |
 | Open the audit log | Your actions are listed by user ID, with no email address |
 

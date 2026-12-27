@@ -49,9 +49,9 @@ site and a weaker script policy. Reconsider when measurements show a need.
 
 ## R4. Choosing the site and separating the admin host
 
-**Decision**: `proxy.ts` handles only what needs no database: it blocks admin paths on other hosts, blocks
-public paths on the admin host, and sets security headers. Pages resolve the site through the service. The
-Payload layout and API handler repeat the admin host check.
+**Decision**: In `apps/web`, `proxy.ts` only sets security headers, and pages resolve the site through the
+service. In `apps/cms`, `proxy.ts` also returns 404 on any other host, and the Payload layout and API handler
+repeat that check. See R14 for the split.
 
 **Rationale**: The proxy can be deployed apart from the application, so it should not hold the site lookup.
 Repeating the check protects the admin area if the proxy is bypassed. **Tested**: unknown hosts returned 404,
@@ -164,3 +164,26 @@ styles, so the strict policy holds. The site stylesheet wasn't referenced by the
 
 **Alternatives considered**: A `packages/shared/ui` package from the start. With one application using it, that
 would be speculative, which Principle IV forbids.
+
+## R14. Separate public and CMS applications
+
+**Decision**: `apps/web` and `apps/cms` are separate Next.js applications, deployed as separate instances. They
+share one PostgreSQL database. `apps/web` reads it through `createSiteContentReader`, using Payload as a
+library, with a database user that can only read the site content tables.
+
+**Rationale**: Decided by the project owner. Public sites and the CMS differ in load and exposure, so each
+should scale, be released and fail on its own. **Tested** against PostgreSQL 18: Payload reads content with the
+restricted user, which is refused accounts, sessions, draft versions and every write.
+
+**Consequences**:
+- `pnpm db:migrate` in the CMS also creates the restricted user and its permissions. New public content must
+  be added to `publicTables` in the adapter, or the public application can't read it.
+- Both applications must agree on the database structure. Release additive migrations with the CMS first, then
+  the public application. Remove columns only after the public application stopped using them.
+- `apps/web` doesn't use Payload's Next.js integration, admin interface or secret.
+
+**Alternatives considered**:
+- One application for both. This was the first version. It put admin code and full database access behind
+  every public request.
+- Reading content through the CMS's REST API. It would make public sites depend on the CMS being up, or need
+  a cache, and would add a network request to every page.

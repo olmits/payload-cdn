@@ -1,5 +1,8 @@
 # Contract: HTTP Routes
 
+The public application (`apps/web`) and the CMS (`apps/cms`) are deployed separately. Public and unknown hosts
+below are answered by the public application, the admin host by the CMS.
+
 Hosts are compared after normalization: lower case, port removed. `X-Forwarded-Host` is ignored.
 
 ## Public site hosts
@@ -36,6 +39,7 @@ Every request returns 404 with a fixed generic body. It names no site and doesn'
 | `/api/users/first-register`, `/api/users/forgot-password`, `/api/users/reset-password` | 404 |
 | `/` | 307 to `/admin` |
 | Anything else | 404 |
+| Any path on another host | 404 |
 
 GraphQL is not exposed on any host. Every response carries `X-Robots-Tag: noindex`.
 

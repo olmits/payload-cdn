@@ -4,12 +4,14 @@
 
 ## Summary
 
-Build the smallest platform that serves several sites from one application. A visitor's address selects
+Build the smallest platform that serves several sites from one public application. A visitor's address selects
 the site, and each site has a start page in its own languages. Administrators manage sites and start
 pages on a separate address. Every quality gate in the constitution runs on each proposed change.
 
-One Next.js application hosts both Payload and the public sites. Three packages support it: a service
-with the site rules, an adapter that is the only route to CMS content, and shared language data. Pages are
+There are two Next.js applications: `apps/web` for the public sites and `apps/cms` for Payload. They are
+deployed separately and share one database, which the public application can only read. Four packages support
+them: a service with the site rules, an adapter that is the only route to CMS content, language data, and
+technical code for settings and security headers. Pages are
 rendered on the server for each request, which keeps changes visible at once and allows a strict script
 policy. Decisions and the evidence for them are in [research.md](./research.md).
 
@@ -48,7 +50,7 @@ of administrators
 | I. Ship Value First | **Exception** | See Complexity Tracking. |
 | II. Tenant Isolation | Pass | `payload-content` is the only code that queries content, and every read takes a site and returns published content only. A lint rule blocks Payload imports in public pages. Isolation has integration and end-to-end tests. |
 | III. Calculation Correctness | Not touched | No formulas, money or rates. |
-| IV. Modular Monorepo | Pass | One app and three packages, each used by a scenario. No domain package, because there are no business calculations yet. Biome enforces the layer rules. |
+| IV. Modular Monorepo | Pass | Separate public and CMS applications and four packages, each used by a scenario. No domain package, because there are no business calculations yet. Biome enforces the layer rules. |
 | V. Privacy by Default | Pass | No visitor data or analytics. Administrator emails are kept only for sign-in; the legal basis is recorded in the README. |
 | VI. Search and Performance | Pass | Server-rendered pages with title, description, canonical and hreflang. Field Core Web Vitals can only be measured after launch; lab limits apply until then. |
 | VII. Accessibility and Languages | Pass | Interface text exists in all five languages, because any site may offer any of them. axe runs in every language the sample site offers. shadcn/ui supplies accessible building blocks, but the pages built from them are still tested. |
@@ -68,7 +70,8 @@ header; rich text and link fields; the build and dependency chain; the command-l
 | Abuse case | Mitigation |
 |---|---|
 | A forged or unknown Host header selects a site or poisons links | Normalize and look up the host in the registered addresses. Unknown hosts return 404. Links use the registered primary address, never the header. `X-Forwarded-Host` is ignored. |
-| The administration area is reached on a public address | `proxy.ts` returns 404. The Payload layout and API handler check the host again, so bypassing the proxy is not enough. |
+| The administration area is reached on a public address | The public application contains no admin pages or API. The CMS answers only on its own address: `proxy.ts` returns 404 for others, and the Payload layout and API handler check the host again. |
+| A break-in on the public application spreads to the CMS | Its database user can read site content only: no accounts, sessions, draft versions or writes. It doesn't hold the Payload secret. It can still see the text of pages that were never published, because Payload keeps them in the same tables. |
 | A stranger claims the first administrator account | Payload offers a "create first user" screen when no user exists. Its endpoint is blocked, and the first administrator is created from the command line. |
 | Password guessing | Accounts lock for 10 minutes after 5 failures. Limiting by IP address depends on hosting and is a release blocker. |
 | Reset links leak through logs | With no email service, Payload prints emails to the console. The forgotten-password endpoint is blocked, and passwords are reset from the command line. |
@@ -89,7 +92,7 @@ These are not part of the skeleton. They must be done before the first public re
 - Separate secrets per environment with a documented rotation procedure
 - Automated backups with a tested restore
 - An incident response procedure, including GDPR breach notification
-- An ASVS 5.0 Level 1 review of `apps/web`
+- An ASVS 5.0 Level 1 review of `apps/web` and `apps/cms`
 
 ## Project Structure
 
@@ -113,50 +116,55 @@ specs/001-project-skeleton/
 ### Source Code (repository root)
 
 ```text
-apps/web/
-├── src/
-│   ├── app/
-│   │   ├── (site)/                # public pages: bare address, [lang], errors
-│   │   └── (payload)/             # admin interface and REST API, admin host only
-│   ├── components/
-│   │   ├── ui/                    # shadcn/ui components, added with its command-line tool
-│   │   └── widgets/               # page parts built from ui/, e.g. the language switcher
-│   ├── composition.ts             # the one place that wires adapter to service
-│   ├── env.ts                     # settings schema, checked at startup
-│   ├── instrumentation.ts         # runs the settings check when the server starts
-│   ├── payload.config.ts
-│   ├── migrations/
-│   └── proxy.ts                   # host gate and security headers
+apps/web/                          # public sites, port 3000 in development
 ├── components.json                # shadcn/ui settings
-├── scripts/                       # seed and administrator commands
-└── tests/
-    ├── integration/               # access control and audit log, real PostgreSQL
-    └── e2e/                       # Playwright and axe
+└── src/
+    ├── app/(site)/                # (bare) address, [lang], errors
+    ├── components/
+    │   ├── ui/                    # shadcn/ui components, added with its command-line tool
+    │   └── widgets/               # page parts built from ui/, e.g. the language switcher
+    ├── composition.ts             # wires the content reader to the service
+    ├── env.ts                     # settings, checked at startup
+    └── proxy.ts                   # security headers
+
+apps/cms/                          # Payload, port 3001 in development
+├── scripts/                       # sample content, read-only database user, administrators
+└── src/
+    ├── app/(payload)/             # admin interface and REST API
+    ├── env.ts                     # settings, checked at startup
+    ├── migrations/
+    ├── payload.config.ts
+    └── proxy.ts                   # host gate and security headers
 
 packages/
 ├── services/site-content/         # address, language and launch rules; content port
-├── adapters/payload-content/      # collections, hooks and the data-access layer
+├── adapters/payload-content/      # collections, hooks, data-access layer, content reader
 │   └── tests/integration/         # tenant isolation and drafts, real PostgreSQL
-└── shared/i18n/                   # five languages and interface text
+└── shared/
+    ├── config/                    # settings checks and security headers, used by both applications
+    └── i18n/                      # five languages and interface text
+
+tests/e2e/                         # Playwright and axe, with both applications running
 
 .github/
 ├── workflows/ci.yml
 └── dependabot.yml
 
-biome.json   compose.yaml   package.json   pnpm-workspace.yaml   tsconfig.base.json   turbo.json
+biome.json   compose.yaml   package.json   playwright.config.ts   pnpm-workspace.yaml
+tsconfig.base.json   turbo.json   vitest.config.ts
 ```
 
-**Structure Decision**: One application and three packages. Each package has a current use:
+**Structure Decision**: Two applications and four packages. Each package has a current use:
 
 - `services/site-content` holds rules that must be testable without a database, and defines the port that
   the adapter implements.
 - `adapters/payload-content` keeps collections, hooks and queries together, so tenant filtering has one
   home.
-- `shared/i18n` is used by all the others, so it can't live in any one of them.
+- `shared/i18n` is used by the service, the adapter and the public application.
+- `shared/config` holds what both applications need in the same form.
 
-There are no `ui`, `config` or `money` packages yet, because nothing needs to share them. The shadcn/ui
-components live in `apps/web` while it is the only application. They move to `packages/shared/ui` when a
-second application needs them.
+There are no `ui` or `money` packages yet, because nothing needs to share them. The shadcn/ui components live
+in `apps/web`, the only application that uses them. They move to `packages/shared/ui` when another one does.
 
 ## Interface Components
 
@@ -168,8 +176,8 @@ second application needs them.
   skeleton needs the button, for the language switcher.
 - Components in `ui/` contain no site text or business rules. Widgets receive their text through props.
 - Only files in `ui/` import the underlying primitives (Base UI). Biome enforces this.
-- The Payload administration interface keeps its own styling. Tailwind's stylesheet is loaded only by the
-  public layout, so it can't affect the admin interface.
+- The Payload administration interface keeps its own styling. It is a separate application, so the two can't
+  affect each other.
 
 ## Dependency Justifications
 

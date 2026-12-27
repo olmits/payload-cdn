@@ -27,12 +27,12 @@ fail first.
 
 **Before starting**: install Node 24 (24.22.3 or later) and pnpm 12, and start Docker.
 
-- [ ] T001 Create the workspace root: `package.json` (private, `packageManager`, `engines`), `pnpm-workspace.yaml` (`apps/*`, `packages/*/*`, blocked install scripts except an allowlist, minimum release age), `.nvmrc`, `.gitignore` (including `.env`)
-- [ ] T002 [P] Create `tsconfig.base.json` with strict mode and the settings shared by all packages
-- [ ] T003 [P] Create `turbo.json` with `typecheck`, `test:unit`, `test:integration` and `build` tasks, without boundary tags (research.md R2)
-- [ ] T004 [P] Create `compose.yaml` with PostgreSQL 18, a health check and a named volume
-- [ ] T005 Create `biome.json` with formatting, recommended React and Next.js rules, Tailwind directive parsing, `noImportCycles` and the layer rules from contracts/package-apis.md
-- [ ] T006 Add root scripts `typecheck`, `lint`, `boundaries`, `test:unit`, `test:integration`, `test:e2e`, `build` and `check` to `package.json`, as defined in contracts/quality-gates.md
+- [X] T001 Create the workspace root: `package.json` (private, `packageManager`, `engines`), `pnpm-workspace.yaml` (`apps/*`, `packages/*/*`, blocked install scripts except an allowlist, minimum release age), `.nvmrc`, `.gitignore` (including `.env`)
+- [X] T002 [P] Create `tsconfig.base.json` with strict mode and the settings shared by all packages
+- [X] T003 [P] Create `turbo.json` with `dev`, `typecheck` and `build` tasks, without boundary tags (research.md R2). Tests run from the root `vitest.config.ts`
+- [X] T004 [P] Create `compose.yaml` with PostgreSQL 18, a health check and a named volume
+- [X] T005 Create `biome.json` with formatting, recommended React and Next.js rules, Tailwind directive parsing, `noImportCycles` and the layer rules from contracts/package-apis.md
+- [X] T006 Add root scripts `typecheck`, `lint`, `boundaries`, `test:unit`, `test:integration`, `test:e2e`, `build` and `check` to `package.json`, as defined in contracts/quality-gates.md
 
 ---
 
@@ -42,16 +42,16 @@ fail first.
 
 **⚠️ CRITICAL**: No user story can start until this phase is complete
 
-- [ ] T007 [P] Create `packages/shared/i18n` (`package.json` with `exports`, `tsconfig.json`, `src/index.ts`) with the language list, names in their own language and `isLanguage`, per contracts/package-apis.md
-- [ ] T008 Add typed interface text for all five languages in `packages/shared/i18n/src/messages/{pl,uk,en,es,de}.ts`, covering the language switcher, "not found" and the generic error page
-- [ ] T009 Create the `packages/services/site-content` package shell (`package.json` with `exports`, `tsconfig.json`) with the `Site`, `StartPage` and `SiteContentPort` types in `src/types.ts`
-- [ ] T010 Create the `packages/adapters/payload-content` package shell (`package.json` with `exports`, `tsconfig.json`, `src/index.ts`) with its Payload dependencies
-- [ ] T011 Create the Next.js application in `apps/web` (`package.json`, `tsconfig.json`, `next.config.ts`) with `withPayload`, no `X-Powered-By` header and metadata always placed in the page head
-- [ ] T012 [P] Write failing unit tests for missing and invalid settings, and for errors that never show a value, in `apps/web/src/env.test.ts`
-- [ ] T013 Implement the settings schema in `apps/web/src/env.ts` (database URL, Payload secret, admin origin, public scheme and port), run it at startup from `apps/web/src/instrumentation.ts`, and list every setting without real values in `.env.example`
-- [ ] T014 Set up Tailwind CSS and shadcn/ui in `apps/web` (`components.json`, `postcss.config.mjs`, `src/app/(site)/globals.css` with design tokens, `src/lib/utils.ts`) and add only the button in `src/components/ui/button.tsx`
-- [ ] T015 [P] Configure Vitest with separate unit and integration projects in `vitest.config.ts`
-- [ ] T016 [P] Configure Playwright in `playwright.config.ts` to test a production build on `*.localhost` addresses
+- [X] T007 [P] Create `packages/shared/i18n` (`package.json` with `exports`, `tsconfig.json`, `src/index.ts`) with the language list, names in their own language and `isLanguage`, per contracts/package-apis.md
+- [X] T008 Add typed interface text for all five languages in `packages/shared/i18n/src/messages/{pl,uk,en,es,de}.ts`, covering the language switcher, "not found" and the generic error page
+- [X] T009 Create the `packages/services/site-content` package shell (`package.json` with `exports`, `tsconfig.json`) with the `Site`, `StartPage` and `SiteContentPort` types in `src/types.ts`
+- [X] T010 Create the `packages/adapters/payload-content` package shell (`package.json` with `exports`, `tsconfig.json`, `src/index.ts`) with its Payload dependencies
+- [X] T011 Create the Next.js application in `apps/web` (`package.json`, `tsconfig.json`, `next.config.ts`) with `withPayload`, no `X-Powered-By` header and metadata always placed in the page head
+- [X] T012 [P] Write failing unit tests for missing and invalid settings, and for errors that never show a value, in `apps/web/src/env.test.ts`
+- [X] T013 Implement the settings schema in `apps/web/src/env.ts` (database URL, Payload secret, admin origin, public scheme and port), run it at startup from `apps/web/src/instrumentation.ts`, and list every setting without real values in `.env.example`
+- [X] T014 Set up Tailwind CSS and shadcn/ui in `apps/web` (`components.json`, `postcss.config.mjs`, `src/app/(site)/globals.css` with design tokens, `src/lib/utils.ts`) and add only the button in `src/components/ui/button.tsx`
+- [X] T015 [P] Configure Vitest with separate unit and integration projects in `vitest.config.ts`
+- [X] T016 [P] Configure Playwright in `playwright.config.ts` to test a production build on `*.localhost` addresses
 
 **Checkpoint**: `pnpm typecheck`, `pnpm lint` and `pnpm boundaries` pass
 
@@ -65,33 +65,49 @@ fail first.
 
 ### Tests for User Story 1
 
-- [ ] T017 [P] [US1] Write failing unit tests for `normalizeAddress` (letter case, port, international names, malformed input) in `packages/services/site-content/src/address.test.ts`
-- [ ] T018 [P] [US1] Write failing unit tests for `resolveSite`, `getStartPage` and `getDefaultLanguagePath` against an in-memory port, including missing translations and languages the site doesn't offer, in `packages/services/site-content/src/site-content.test.ts`
-- [ ] T019 [P] [US1] Write failing integration tests with two sites for the three guarantees in contracts/package-apis.md, in `packages/adapters/payload-content/tests/integration/isolation.test.ts`, with a helper that gives each file its own database in `tests/integration/database.ts`
-- [ ] T020 [P] [US1] Write failing end-to-end tests for the public and unknown host tables in contracts/http-routes.md, including status codes, headers, canonical and hreflang links, in `apps/web/tests/e2e/public-site.spec.ts`
-- [ ] T021 [P] [US1] Write failing accessibility tests with axe for the start page and "not found" page in each sample language in `apps/web/tests/e2e/accessibility.spec.ts`
+- [X] T017 [P] [US1] Write failing unit tests for `normalizeAddress` (letter case, port, international names, malformed input) in `packages/services/site-content/src/address.test.ts`
+- [X] T018 [P] [US1] Write failing unit tests for `resolveSite`, `getStartPage` and `getDefaultLanguagePath` against an in-memory port, including missing translations and languages the site doesn't offer, in `packages/services/site-content/src/site-content.test.ts`
+- [X] T019 [P] [US1] Write failing integration tests with two sites for the three guarantees in contracts/package-apis.md, in `packages/adapters/payload-content/tests/integration/isolation.test.ts`, with a helper that gives each file its own database in `tests/integration/database.ts`
+- [X] T020 [P] [US1] Write failing end-to-end tests for the public and unknown host tables in contracts/http-routes.md, including status codes, headers, canonical and hreflang links, in `apps/web/tests/e2e/public-site.spec.ts`
+- [X] T021 [P] [US1] Write failing accessibility tests with axe for the start page and "not found" page in each sample language in `apps/web/tests/e2e/accessibility.spec.ts`
 
 ### Implementation for User Story 1
 
-- [ ] T022 [US1] Implement `normalizeAddress` in `packages/services/site-content/src/address.ts`
-- [ ] T023 [US1] Implement `resolveSite`, `getStartPage` and `getDefaultLanguagePath` in `packages/services/site-content/src/site-content.ts` and export them from `src/index.ts`
-- [ ] T024 [P] [US1] Create the `sites` collection in `packages/adapters/payload-content/src/collections/sites.ts` with the field rules in data-model.md for `Site.name`, `Site.addresses` (normalized on save, unique index), `Site.languages`, `Site.defaultLanguage` and `Site.launched`; deny anonymous access and all deletion
-- [ ] T025 [P] [US1] Create the `start-pages` collection with drafts in `packages/adapters/payload-content/src/collections/start-pages.ts` with the field rules in data-model.md for `Start page.site`, `Start page.title`, `Start page.description` and `Start page.body` (including the allowed rich text features and link types); deny anonymous access
-- [ ] T026 [P] [US1] Create the `users` collection in `packages/adapters/payload-content/src/collections/users.ts` with the rules in data-model.md for `Administrator.email`, `Administrator.password` and `Administrator.sessions, failed attempts, lock time`; signed-in users only, with `SameSite=Strict` cookies that are `Secure` outside local development
-- [ ] T027 [US1] Export `createCollections` and implement `createSiteContentAdapter`, with site and published filters and complete languages only, in `packages/adapters/payload-content/src/site-content-adapter.ts`
-- [ ] T028 [US1] Create `apps/web/src/payload.config.ts` with the collections, Postgres adapter (schema syncing off), five languages without fallback, a CSRF allowlist of the admin origin, no CORS origins and GraphQL turned off
-- [ ] T029 [US1] Generate Payload types and the first migration in `apps/web/src/migrations/`, and add `db:migrate` and `generate` scripts to `package.json`
-- [ ] T030 [US1] Wire the adapter to the service, loading site and page once per request, in `apps/web/src/composition.ts`
-- [ ] T031 [US1] Implement the host gate and all headers from contracts/http-routes.md, with a new script nonce per request, in `apps/web/src/proxy.ts`
-- [ ] T032 [US1] Add the Payload interface and API under `apps/web/src/app/(payload)/`, repeating the admin host check in the layout and API handler and blocking the first-user, forgotten-password and reset-password endpoints
-- [ ] T033 [P] [US1] Build the language switcher from the shadcn/ui button, as plain links that work without JavaScript and take their text from props, in `apps/web/src/components/widgets/language-switcher.tsx`
-- [ ] T034 [P] [US1] Build the rich text widget that renders content as components, never raw HTML, in `apps/web/src/components/widgets/rich-text.tsx`
-- [ ] T035 [US1] Build the public pages: bare address redirect in `apps/web/src/app/(site)/page.tsx`, and layout, metadata and start page in `apps/web/src/app/(site)/[lang]/`
-- [ ] T036 [US1] Build the "not found" page in the site's default language, a fixed page for unknown hosts and the generic error page in `apps/web/src/app/(site)/not-found.tsx` and `error.tsx`
-- [ ] T037 [US1] Write a repeatable seed command that creates the sample JDG site with a published start page in Polish and Ukrainian in `apps/web/scripts/seed.ts`, run by `pnpm db:seed`
-- [ ] T038 [US1] Write the setup, commands, settings and administrator data (GDPR legal basis) sections of `README.md`
+- [X] T022 [US1] Implement `normalizeAddress` in `packages/services/site-content/src/address.ts`
+- [X] T023 [US1] Implement `resolveSite`, `getStartPage` and `getDefaultLanguagePath` in `packages/services/site-content/src/site-content.ts` and export them from `src/index.ts`
+- [X] T024 [P] [US1] Create the `sites` collection in `packages/adapters/payload-content/src/collections/sites.ts` with the field rules in data-model.md for `Site.name`, `Site.addresses` (normalized on save, unique index), `Site.languages`, `Site.defaultLanguage` and `Site.launched`; deny anonymous access and all deletion
+- [X] T025 [P] [US1] Create the `start-pages` collection with drafts in `packages/adapters/payload-content/src/collections/start-pages.ts` with the field rules in data-model.md for `Start page.site`, `Start page.title`, `Start page.description` and `Start page.body` (including the allowed rich text features and link types); deny anonymous access
+- [X] T026 [P] [US1] Create the `users` collection in `packages/adapters/payload-content/src/collections/users.ts` with the rules in data-model.md for `Administrator.email`, `Administrator.password` and `Administrator.sessions, failed attempts, lock time`; signed-in users only, with `SameSite=Strict` cookies that are `Secure` outside local development
+- [X] T027 [US1] Export `createCollections` and implement `createSiteContentAdapter`, with site and published filters and complete languages only, in `packages/adapters/payload-content/src/site-content-adapter.ts`
+- [X] T028 [US1] Create `apps/web/src/payload.config.ts` with the collections, Postgres adapter (schema syncing off), five languages without fallback, a CSRF allowlist of the admin origin, no CORS origins and GraphQL turned off
+- [X] T029 [US1] Generate Payload types and the first migration in `apps/web/src/migrations/`, and add `db:migrate` and `generate` scripts to `package.json`
+- [X] T030 [US1] Wire the adapter to the service, loading site and page once per request, in `apps/web/src/composition.ts`
+- [X] T031 [US1] Implement the host gate and all headers from contracts/http-routes.md, with a new script nonce per request, in `apps/web/src/proxy.ts`
+- [X] T032 [US1] Add the Payload interface and API under `apps/web/src/app/(payload)/`, repeating the admin host check in the layout and API handler and blocking the first-user, forgotten-password and reset-password endpoints
+- [X] T033 [P] [US1] Build the language switcher from the shadcn/ui button, as plain links that work without JavaScript and take their text from props, in `apps/web/src/components/widgets/language-switcher.tsx`
+- [X] T034 [P] [US1] Build the rich text widget that renders content as components, never raw HTML, in `apps/web/src/components/widgets/rich-text.tsx`
+- [X] T035 [US1] Build the public pages: bare address redirect in `apps/web/src/app/(site)/(bare)/`, and layout, metadata and start page in `apps/web/src/app/(site)/[lang]/`
+- [X] T036 [US1] Build the "not found" page in the site's default language, a fixed page for unknown hosts and the generic error page in `not-found.tsx` and `error.tsx` under `apps/web/src/app/(site)/(bare)/` and `[lang]/`
+- [X] T037 [US1] Write a repeatable seed command that creates the sample JDG site with a published start page in Polish and Ukrainian in `apps/web/scripts/seed.ts`, run by `pnpm db:seed`
+- [X] T038 [US1] Write the setup, commands, settings and administrator data (GDPR legal basis) sections of `README.md`
 
 **Checkpoint**: The Story 1 steps in quickstart.md pass, and so do T017-T021
+
+---
+
+## Phase 3b: Separate the public sites and the CMS
+
+**Purpose**: Constitution 2.0.0 and FR-027. Tasks T001-T038 were completed before the split, so their
+`apps/web` paths for Payload files, scripts and tests now point to the places named here.
+
+- [X] T067 Move Payload, its migrations and scripts to `apps/cms`, with its own settings in `apps/cms/.env.example`
+- [X] T068 Move shared settings checks and security headers, with their tests, to `packages/shared/config`
+- [X] T069 Add `createSiteContentReader` in `packages/adapters/payload-content/src/site-content-reader.ts` and use it in `apps/web/src/composition.ts`
+- [X] T070 Create the read-only database user in `apps/cms/scripts/grant-reader.ts`, run by `pnpm db:migrate`
+- [X] T071 Run both applications in the browser tests in `tests/e2e/`, and prove the user's limits in `tests/e2e/database-access.spec.ts`
+- [X] T072 Block Payload imports in `apps/web` in `biome.json`, and update `README.md` and the design documents
+
+**Checkpoint**: Public pages work without the CMS, and the public database user can't read accounts or write
 
 ---
 
@@ -125,9 +141,9 @@ fail first.
 
 - [ ] T048 [P] [US3] Write failing unit tests for `validateAddress` (malformed, scheme, path, port, IP address, admin host) in `packages/services/site-content/src/validate-address.test.ts`
 - [ ] T049 [P] [US3] Write failing integration tests for refused addresses, two simultaneous saves of the same address, the default language rules, and the fixed site of a start page in `packages/adapters/payload-content/tests/integration/rules.test.ts`
-- [ ] T050 [P] [US3] Write failing integration tests showing that anonymous requests are refused on every collection, blocked endpoints return 404, and accounts lock after repeated failures in `apps/web/tests/integration/access.test.ts`
-- [ ] T051 [P] [US3] Write failing integration tests showing that each action creates one audit record, that it holds no email address or field values, and that records can't be changed in `apps/web/tests/integration/audit-log.test.ts`
-- [ ] T052 [P] [US3] Write failing end-to-end tests for signing in, saving a draft, publishing, adding a site, launching it and opening the admin area on a public host in `apps/web/tests/e2e/admin.spec.ts`
+- [ ] T050 [P] [US3] Write failing integration tests showing that anonymous requests are refused on every collection, blocked endpoints return 404, and accounts lock after repeated failures in `apps/cms/tests/integration/access.test.ts`
+- [ ] T051 [P] [US3] Write failing integration tests showing that each action creates one audit record, that it holds no email address or field values, and that records can't be changed in `apps/cms/tests/integration/audit-log.test.ts`
+- [ ] T052 [P] [US3] Write failing end-to-end tests for signing in, saving a draft, publishing, adding a site, launching it and the site staying up while the CMS is stopped in `tests/e2e/admin.spec.ts`
 
 ### Implementation for User Story 3
 
@@ -136,10 +152,10 @@ fail first.
 - [ ] T055 [US3] Require a complete default language when publishing, and refuse a changed site, in `packages/adapters/payload-content/src/hooks/validate-start-page.ts`, enforcing `Start page.site` in data-model.md
 - [ ] T056 [US3] Create the read-only `audit-log` collection in `packages/adapters/payload-content/src/collections/audit-log.ts` with the rules in data-model.md for `Audit record.actorId`, `Audit record.action`, `Audit record.collection`, `Audit record.documentId` and `Audit record.createdAt`
 - [ ] T057 [US3] Write audit records for sign-ins, sign-outs and changes, in the same transaction as the change, in `packages/adapters/payload-content/src/hooks/audit.ts`, and attach the hooks to the `sites`, `start-pages` and `users` collections
-- [ ] T058 [US3] Generate the migration for the audit log in `apps/web/src/migrations/`
-- [ ] T059 [US3] Write a command that creates an administrator or resets a password, reading the password from a hidden prompt, in `apps/web/scripts/admin.ts`, run by `pnpm admin:create` and `pnpm admin:reset-password`
-- [ ] T060 [US3] Check the admin interface in a browser under the script policy, and allow inline styles in `apps/web/src/proxy.ts` on the admin host only if it needs them (research.md R4)
-- [ ] T061 [US3] Emit `noindex` from `Site.launched` (data-model.md) in the page metadata in `apps/web/src/app/(site)/[lang]/`, and cover both states in `apps/web/tests/e2e/public-site.spec.ts`
+- [ ] T058 [US3] Generate the migration for the audit log in `apps/cms/src/migrations/`
+- [ ] T059 [US3] Write a command that creates an administrator or resets a password, reading the password from a hidden prompt, in `apps/cms/scripts/admin.ts`, run by `pnpm admin:create` and `pnpm admin:reset-password`
+- [ ] T060 [US3] Check the admin interface in a browser under the script policy, and allow inline styles in `apps/cms/src/proxy.ts` only if it needs them, keeping the public policy strict (research.md R4)
+- [ ] T061 [US3] Emit `noindex` from `Site.launched` (data-model.md) in the page metadata in `apps/web/src/app/(site)/[lang]/`, and cover both states in `tests/e2e/public-site.spec.ts`
 - [ ] T062 [US3] Document administrator commands and adding a site in `README.md`
 
 **Checkpoint**: The Story 3 steps in quickstart.md pass, and so do T048-T052

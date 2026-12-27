@@ -15,6 +15,18 @@ function getMessages(language: Language): Messages
 
 Imports nothing.
 
+## `@repo/config` (shared)
+
+```ts
+function parseSettings(shape, source): Settings   // errors name settings, never values
+function exitOnInvalidSettings(load: () => unknown): void
+const settingTypes
+function createSecurityHeaders(options: { nonce: string; https: boolean; development: boolean }):
+  [string, string][]
+```
+
+Imports Zod only.
+
 ## `@repo/site-content` (service)
 
 ```ts
@@ -50,9 +62,15 @@ Imports `@repo/i18n` only. `Body` is generic so that the service never depends o
 ## `@repo/payload-content` (adapter)
 
 ```ts
-function createCollections(options: { adminHost: string }): CollectionConfig[]
+function createCollections(options: { secureCookies: boolean }): CollectionConfig[]
 function createSiteContentAdapter(payload: Payload): SiteContentPort<RichTextBody>
 type RichTextBody
+function isAllowedLink(url: unknown): url is string
+const payloadLanguages   // Payload's language settings
+
+// For apps/web: reads the database directly, with a read-only user
+function createSiteContentReader(options: { databaseUrl: string }): Promise<SiteContentPort<RichTextBody>>
+const publicTables: readonly string[]   // what that user may read
 ```
 
 Imports `@repo/site-content`, `@repo/i18n` and Payload.
@@ -68,10 +86,15 @@ because it applies the site and published filters itself.
 
 ## `apps/web`
 
-- `composition.ts` is the only file outside `(payload)`, `payload.config.ts` and `scripts/` that may import
-  Payload. A lint rule enforces this.
+- Must not import Payload. A lint rule enforces this. The rich text widget may use Payload's React renderer,
+  which reads no data.
+- `composition.ts` is the only file that creates the content reader.
 - Only `components/ui/` may import Base UI. Pages and widgets use the shadcn/ui components instead.
 - Pages call the service through `composition.ts`.
+
+## `apps/cms`
+
+- Wires `createCollections` into Payload and owns the migrations. It contains no public pages.
 
 ## Layer rules in Biome
 
@@ -81,6 +104,7 @@ because it applies the site and published filters itself.
 | `packages/services/**` | Adapters; Next.js, React and Payload |
 | `packages/adapters/**` | Other adapters; Next.js |
 | `apps/**` | Domains, once they exist |
+| `apps/web/**` | Payload as well |
 | Everywhere | Deep imports (`@repo/*/**`) and import cycles |
 
 Rules for `packages/domains/**` are added together with the first domain package.
