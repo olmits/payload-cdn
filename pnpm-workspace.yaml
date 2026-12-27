@@ -1,0 +1,21 @@
+packages:
+  - "apps/*"
+  - "packages/*/*"
+
+# Exact versions, so an update is always a visible change.
+savePrefix: ""
+
+# Skip versions published less than a day ago. Most malicious releases are caught within hours.
+minimumReleaseAge: 1440
+
+# Install scripts are blocked unless a package is listed here.
+allowBuilds:
+  esbuild: true
+
+# Fixed versions of indirect dependencies with known high vulnerabilities. Remove an entry once the
+# packages that need it ask for a fixed version themselves.
+overrides:
+  # Through Payload's code editor: GHSA-hrxw-jjj6-2g2j, GHSA-qm7q-q8h9-jg8q
+  dompurify: ^3.5.0
+  # Through Payload's rich text editor: GHSA-834v-8h66-3h79, GHSA-c8p4-j97h-3vg8
+  happy-dom: ^21.0.4

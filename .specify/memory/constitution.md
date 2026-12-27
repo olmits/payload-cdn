@@ -1,7 +1,8 @@
 # payload-cdn Constitution
 
 This constitution governs a multi-tenant content and tools platform maintained by one developer. One
-Payload CMS and Next.js application serves several independent sites, selected by domain. The first
+public application serves several independent sites, selected by domain. A separate Payload CMS manages
+their content. The first
 tenant offers tax calculators for sole proprietors (JDG) in Poland. A separate invoicing application
 will follow.
 
@@ -26,7 +27,7 @@ delays value and adds code to maintain.
 - Pages MUST NOT call the Payload Local API directly.
 - Tenant isolation MUST be covered by automated tests.
 
-**Rationale**: All sites share one application and one CMS database, so a single missing filter can
+**Rationale**: All sites share one public application and one CMS database, so a single missing filter can
 expose one tenant's content or drafts on another tenant's site. One tested path is easier to keep
 correct than a filter repeated in every page.
 
@@ -70,7 +71,11 @@ Only these dependencies are allowed:
 - Circular dependencies and deep imports are forbidden. Each package MUST expose its public API through
   `exports` in `package.json`.
 - Boundaries MUST be enforced by automated lint rules in CI.
-- Payload and the public sites MUST stay in one Next.js application, `apps/web`.
+- The public sites (`apps/web`) and Payload (`apps/cms`) MUST be separate applications, deployed as separate
+  instances on different hosts.
+- `apps/web` MUST NOT contain the admin interface or the Payload API. Its database credentials MUST be
+  read-only and limited to site content.
+- Public sites MUST keep working while the CMS is unavailable.
 - Invoicing MUST be a separate application with its own database and credentials. It MAY reuse domains
   and services. It MUST NOT access the CMS database.
 - Formulas and financial data MUST NOT be stored in the CMS.
@@ -78,8 +83,10 @@ Only these dependencies are allowed:
   forbidden.
 
 **Rationale**: Keeping business logic free of frameworks lets it be tested quickly and reused by
-invoicing. Boundaries checked by a machine hold up without a second reviewer. Separating invoicing
-limits what a CMS compromise can reach.
+invoicing. Boundaries checked by a machine hold up without a second reviewer. Public sites and the CMS
+differ in load, exposure and risk: apart, each can be scaled, released and secured on its own, and heavy
+traffic or a break-in on one does not directly reach the other. Separating invoicing limits what a CMS
+compromise can reach.
 
 ### V. Privacy by Default
 
@@ -133,13 +140,14 @@ earn its ongoing cost.
 
 ### X. Security by Design (NON-NEGOTIABLE)
 
-OWASP Top 10 is the baseline threat checklist. OWASP ASVS 5.0 is the verification standard: `apps/web`
-MUST meet Level 1 and invoicing MUST meet Level 2.
+OWASP Top 10 is the baseline threat checklist. OWASP ASVS 5.0 is the verification standard:
+`apps/web` and `apps/cms` MUST meet Level 1 and invoicing MUST meet Level 2.
 
 - **Access control**: Access MUST be denied by default. Authorization MUST be enforced on the server for
   every request. Payload Local API calls made on behalf of a user MUST set `overrideAccess: false`.
 - **Admin**: The admin interface MUST be served on a dedicated host only, with MFA or an identity-aware
-  proxy, login rate limiting and least-privilege roles.
+  proxy, login rate limiting and least-privilege roles. Administrator accounts MUST NOT be creatable through
+  a public or unauthenticated endpoint.
 - **Input and output**: All external input, including the Host header, MUST be validated against a schema
   or allowlist. Unknown hosts MUST return 404. CMS rich text MUST NOT render raw HTML. Server-side
   requests MUST use an allowlist of hosts.
@@ -151,7 +159,8 @@ MUST meet Level 1 and invoicing MUST meet Level 2.
   MUST be automated. Known critical or high vulnerabilities MUST block release unless an exception with
   an expiry date is documented.
 - **Data**: Data MUST be encrypted in transit and at rest. KSeF credentials MUST also be encrypted at the
-  application level, with keys stored outside the database.
+  application level, with keys stored outside the database. Database schema changes MUST go through
+  committed migrations. Automatic schema syncing MUST NOT be used on any shared or production database.
 - **Logging**: Sign-ins, permission changes and admin actions MUST be recorded. Logs MUST NOT contain
   personal, financial or secret data beyond a user ID.
 - **Recovery**: Backups MUST be automated and their restores tested. A short incident response procedure
@@ -160,6 +169,17 @@ MUST meet Level 1 and invoicing MUST meet Level 2.
 **Rationale**: The platform shares one CMS across tenants, and invoicing will hold financial records and
 credentials for a government system. There is no security team to catch mistakes later, so safeguards
 have to be defaults.
+
+### XI. Consistent Interface
+
+- Public components and widgets MUST be styled with Tailwind CSS and built from shadcn/ui components where a
+  suitable one exists.
+- Colors, spacing and radius MUST come from shared design tokens.
+- Other component libraries, CSS-in-JS and CSS modules are forbidden.
+- The Payload admin interface is exempt from this principle.
+
+**Rationale**: One styling approach and one component source keep every site consistent and leave one
+developer with less to learn, review and update.
 
 ## Quality Gates
 
@@ -170,6 +190,7 @@ Every change MUST pass all of these before merge:
 - Package boundary checks
 - Unit tests
 - Tenant isolation and access control tests
+- Automated accessibility tests of public pages
 - Secret scanning
 - Static application security testing (SAST)
 - Dependency audit
@@ -203,4 +224,4 @@ Every implementation plan MUST include:
   exceptions they define themselves; anything else requires an amendment.
 - **Compliance review**: Compliance MUST be checked when a plan is written and again before merge.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
+**Version**: 2.0.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
