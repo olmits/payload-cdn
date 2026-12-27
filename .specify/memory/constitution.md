@@ -139,7 +139,8 @@ MUST meet Level 1 and invoicing MUST meet Level 2.
 - **Access control**: Access MUST be denied by default. Authorization MUST be enforced on the server for
   every request. Payload Local API calls made on behalf of a user MUST set `overrideAccess: false`.
 - **Admin**: The admin interface MUST be served on a dedicated host only, with MFA or an identity-aware
-  proxy, login rate limiting and least-privilege roles.
+  proxy, login rate limiting and least-privilege roles. Administrator accounts MUST NOT be creatable through
+  a public or unauthenticated endpoint.
 - **Input and output**: All external input, including the Host header, MUST be validated against a schema
   or allowlist. Unknown hosts MUST return 404. CMS rich text MUST NOT render raw HTML. Server-side
   requests MUST use an allowlist of hosts.
@@ -151,7 +152,8 @@ MUST meet Level 1 and invoicing MUST meet Level 2.
   MUST be automated. Known critical or high vulnerabilities MUST block release unless an exception with
   an expiry date is documented.
 - **Data**: Data MUST be encrypted in transit and at rest. KSeF credentials MUST also be encrypted at the
-  application level, with keys stored outside the database.
+  application level, with keys stored outside the database. Database schema changes MUST go through
+  committed migrations. Automatic schema syncing MUST NOT be used on any shared or production database.
 - **Logging**: Sign-ins, permission changes and admin actions MUST be recorded. Logs MUST NOT contain
   personal, financial or secret data beyond a user ID.
 - **Recovery**: Backups MUST be automated and their restores tested. A short incident response procedure
@@ -160,6 +162,17 @@ MUST meet Level 1 and invoicing MUST meet Level 2.
 **Rationale**: The platform shares one CMS across tenants, and invoicing will hold financial records and
 credentials for a government system. There is no security team to catch mistakes later, so safeguards
 have to be defaults.
+
+### XI. Consistent Interface
+
+- Public components and widgets MUST be styled with Tailwind CSS and built from shadcn/ui components where a
+  suitable one exists.
+- Colors, spacing and radius MUST come from shared design tokens.
+- Other component libraries, CSS-in-JS and CSS modules are forbidden.
+- The Payload admin interface is exempt from this principle.
+
+**Rationale**: One styling approach and one component source keep every site consistent and leave one
+developer with less to learn, review and update.
 
 ## Quality Gates
 
@@ -170,6 +183,7 @@ Every change MUST pass all of these before merge:
 - Package boundary checks
 - Unit tests
 - Tenant isolation and access control tests
+- Automated accessibility tests of public pages
 - Secret scanning
 - Static application security testing (SAST)
 - Dependency audit
@@ -203,4 +217,4 @@ Every implementation plan MUST include:
   exceptions they define themselves; anything else requires an amendment.
 - **Compliance review**: Compliance MUST be checked when a plan is written and again before merge.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
+**Version**: 1.1.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
