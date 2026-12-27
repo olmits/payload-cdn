@@ -15,10 +15,16 @@ test.afterAll(async () => {
 
 test('the public application can read published site content', async () => {
   const { rows } = await client.query('SELECT name FROM sites')
-  expect(rows).toEqual([{ name: 'JDG' }])
+  expect(rows).toContainEqual({ name: 'JDG' })
 })
 
-for (const table of ['users', 'users_sessions', '_start_pages_v', 'payload_preferences']) {
+for (const table of [
+  'users',
+  'users_sessions',
+  '_start_pages_v',
+  'audit_log',
+  'payload_preferences',
+]) {
   test(`the public application can't read ${table}`, async () => {
     await expect(client.query(`SELECT * FROM ${table}`)).rejects.toThrow(/permission denied/)
   })

@@ -1,5 +1,5 @@
 import { type CollectionConfig, ValidationError } from 'payload'
-import { administrators } from '../access'
+import { administrators, nobody } from '../access'
 
 const MIN_PASSWORD_LENGTH = 15
 
@@ -13,7 +13,8 @@ export function createUsers({ secureCookies }: { secureCookies: boolean }): Coll
       create: administrators,
       update: administrators,
       delete: administrators,
-      unlock: administrators,
+      // A lock ends by itself after ten minutes, and unlocking would leave no audit record.
+      unlock: nobody,
     },
     auth: {
       maxLoginAttempts: 5,

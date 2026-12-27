@@ -5,6 +5,8 @@ import { buildConfig, getPayload, type Payload } from 'payload'
 import { Client } from 'pg'
 import { createCollections, payloadLanguages } from '../../src/index'
 
+export const ADMIN_HOST = 'admin.localhost'
+
 const SERVER_URL =
   process.env.TEST_DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/postgres'
 
@@ -46,7 +48,7 @@ export async function startTestPayload(): Promise<{ payload: Payload; stop: () =
       // Syncing the schema is safe here: the database exists only for this test file.
       db: postgresAdapter({ pool: { connectionString: url.href }, push: true }),
       localization: payloadLanguages,
-      collections: createCollections({ secureCookies: false }),
+      collections: createCollections({ secureCookies: false, adminHost: ADMIN_HOST }),
     }),
   })
 

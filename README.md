@@ -32,9 +32,33 @@ pnpm dev                       # both applications
 Open <http://jdg.localhost:3000>. Current Chrome, Firefox and Edge open `*.localhost` addresses without extra
 setup. For other tools, add the address to `/etc/hosts`.
 
-The administration area is at <http://admin.localhost:3001/admin>. Its "create first user" form is switched off
-on purpose, so that a stranger can't claim the first account. The command that creates administrators is part
-of User Story 3 and doesn't exist yet.
+## Administration
+
+Create the first administrator, then sign in at <http://admin.localhost:3001/admin>:
+
+```bash
+pnpm admin:create
+```
+
+The command asks for an email address and a password of at least 15 characters. If you forget the password, run
+`pnpm admin:reset-password`. It also ends all sessions of that account and removes a lock. After five wrong
+passwords, an account is locked for ten minutes.
+
+The "create first user" form and password reset links are switched off on purpose, so that a stranger can't claim
+the first account. Signed-in administrators can add others under Users.
+
+**Adding a site**
+
+1. Under Sites, create a site with a name, at least one address, its languages and a default language. Enter
+   addresses without `https://` or a port, such as `example.pl`. Locally, use an address like `second.localhost`.
+2. Under Start Pages, create a page for that site. Choose the language at the top right, and fill in the title,
+   description and body. The default language must be complete before you can publish. Other languages appear on
+   the site once they are complete.
+3. Publish. The site is reachable at once, for example at `http://second.localhost:3000`, but asks search engines
+   to ignore it.
+4. When the site is ready, turn on Launched.
+
+The audit log lists who signed in or changed something, by user ID. "system" stands for a command.
 
 ## Commands
 
@@ -51,6 +75,8 @@ of User Story 3 and doesn't exist yet.
 | `pnpm test:integration` | Runs tests against PostgreSQL. Each file uses its own temporary database |
 | `pnpm test:e2e` | Runs browser tests. Needs `pnpm build` first |
 | `pnpm audit:check` | Looks for known high and critical vulnerabilities in dependencies |
+| `pnpm admin:create` | Creates an administrator |
+| `pnpm admin:reset-password` | Sets a new password for an administrator |
 | `pnpm db:migrate:create <name>` | Creates a migration after a change to a collection |
 | `pnpm generate` | Updates generated Payload files after a change to a collection |
 
@@ -115,3 +141,4 @@ The sites collect no personal data from visitors.
 For administrators, the CMS stores an email address, a hashed password and session times. They are used
 only for sign-in and to protect accounts. The legal basis is legitimate interest in keeping the administration
 area secure (GDPR Article 6(1)(f)). Data is deleted together with the account.
+The audit log keeps only the user ID.

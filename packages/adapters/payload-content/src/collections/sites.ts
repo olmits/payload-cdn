@@ -1,9 +1,9 @@
-import { normalizeAddress } from '@repo/site-content'
 import type { CollectionConfig } from 'payload'
 import { administrators, nobody } from '../access'
+import { validateSite } from '../hooks/validate-site'
 import { languageOptions } from '../languages'
 
-export const sites: CollectionConfig = {
+export const createSites = ({ adminHost }: { adminHost: string }): CollectionConfig => ({
   slug: 'sites',
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'defaultLanguage', 'launched'] },
   access: {
@@ -12,6 +12,7 @@ export const sites: CollectionConfig = {
     update: administrators,
     delete: nobody,
   },
+  hooks: { beforeValidate: [validateSite(adminHost)] },
   fields: [
     { name: 'name', type: 'text', required: true },
     {
@@ -27,12 +28,6 @@ export const sites: CollectionConfig = {
           required: true,
           unique: true,
           admin: { placeholder: 'example.pl' },
-          hooks: {
-            beforeValidate: [
-              ({ value }) =>
-                typeof value === 'string' ? (normalizeAddress(value.trim()) ?? value) : value,
-            ],
-          },
         },
       ],
     },
@@ -55,4 +50,4 @@ export const sites: CollectionConfig = {
       admin: { description: 'Search engines are asked to ignore the site until it is launched.' },
     },
   ],
-}
+})

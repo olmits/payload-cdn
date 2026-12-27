@@ -19,8 +19,8 @@ same list with fallback turned off, so missing text is never replaced by another
 | `defaultLanguage` | one Language | Required. Must be in `languages`. |
 | `launched` | yes/no | Required. `false` by default. |
 
-**Address rules** (FR-025). An address is normalized before it is checked and stored: lower case, no port,
-international names converted to their ASCII form. It is refused when it:
+**Address rules** (FR-025). An address is stored in lower case, with international names converted
+to their ASCII form. It is refused when it:
 
 - is not a valid host name, or contains a scheme, path or port
 - is an IP address
@@ -84,6 +84,8 @@ There is one role, so no role field is stored. Any signed-in user is an administ
 | `createdAt` | time | Set automatically. |
 
 - Written only by hooks, in the same transaction as the change.
+- Saving a start page as published is always recorded as `publish`, including when it is created that way.
+  Saving a draft is `create` or `update`.
 - Administrators can read it. Nobody can create, change or delete records through the interface or API.
 - Never holds email addresses, field values or IP addresses.
 

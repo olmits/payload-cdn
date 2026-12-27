@@ -27,4 +27,12 @@ export const webEnv = {
   PUBLIC_PORT: String(WEB_PORT),
 }
 
+/** The admin tests run their own CMS, so that they can stop it. */
+export const STOPPABLE_CMS_PORT = 3103
+
+export const administrator = {
+  email: 'admin@example.com',
+  password: 'end-to-end-test-password',
+}
+
 export const maintenanceUrl = serverUrl

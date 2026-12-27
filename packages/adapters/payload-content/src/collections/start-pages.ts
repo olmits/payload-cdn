@@ -1,5 +1,6 @@
 import { type CollectionConfig, ValidationError } from 'payload'
 import { administrators } from '../access'
+import { keepSite, requireDefaultLanguage } from '../hooks/validate-start-page'
 import { bodyEditor, hasOnlyAllowedLinks } from '../rich-text'
 
 export const startPages: CollectionConfig = {
@@ -12,9 +13,17 @@ export const startPages: CollectionConfig = {
     update: administrators,
     delete: administrators,
   },
+  hooks: { beforeValidate: [keepSite], afterChange: [requireDefaultLanguage] },
   versions: { drafts: true },
   fields: [
-    { name: 'site', type: 'relationship', relationTo: 'sites', required: true, unique: true },
+    {
+      name: 'site',
+      type: 'relationship',
+      relationTo: 'sites',
+      required: true,
+      unique: true,
+      admin: { description: "Each site has one start page. This can't be changed later." },
+    },
     // Text is not marked as required, because a page may be published before every translation
     // is finished. Unfinished languages are not shown to visitors.
     { name: 'title', type: 'text', localized: true, maxLength: 70 },

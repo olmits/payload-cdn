@@ -1,7 +1,8 @@
-import { isLanguage, type Language, languages } from '@repo/i18n'
-import type { Site, SiteContentPort, StartPageTranslations } from '@repo/site-content'
+import { isLanguage } from '@repo/i18n'
+import type { Site, SiteContentPort } from '@repo/site-content'
 import type { Payload } from 'payload'
-import { hasText, type RichTextBody } from './rich-text'
+import type { RichTextBody } from './rich-text'
+import { type StartPageDocument, toTranslations } from './translations'
 
 type SiteDocument = {
   id: number | string
@@ -10,12 +11,6 @@ type SiteDocument = {
   languages: string[]
   defaultLanguage: string
   launched: boolean
-}
-
-type StartPageDocument = {
-  title?: Partial<Record<Language, string | null>>
-  description?: Partial<Record<Language, string | null>>
-  body?: Partial<Record<Language, unknown>>
 }
 
 /**
@@ -65,17 +60,4 @@ function toSite(site: SiteDocument): Site | null {
     defaultLanguage: site.defaultLanguage,
     launched: site.launched,
   }
-}
-
-function toTranslations(page: StartPageDocument): StartPageTranslations<RichTextBody> {
-  const translations: StartPageTranslations<RichTextBody> = {}
-  for (const language of languages) {
-    const title = page.title?.[language]?.trim()
-    const description = page.description?.[language]?.trim()
-    const body = page.body?.[language]
-    if (title && description && hasText(body)) {
-      translations[language] = { title, description, body }
-    }
-  }
-  return translations
 }

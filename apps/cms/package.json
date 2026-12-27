@@ -11,6 +11,8 @@
     "db:migrate": "payload migrate && payload run scripts/grant-reader.ts",
     "db:migrate:create": "payload migrate:create",
     "db:seed": "payload run scripts/seed.ts",
+    "admin:create": "payload run scripts/admin.ts create",
+    "admin:reset-password": "payload run scripts/admin.ts reset-password",
     "generate": "payload generate:types && payload generate:importmap"
   },
   "dependencies": {
@@ -30,6 +32,7 @@
   "devDependencies": {
     "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0"
+    "@types/react-dom": "19.3.0",
+    "vitest": "5.1.2"
   }
 }

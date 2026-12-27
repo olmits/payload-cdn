@@ -139,24 +139,24 @@ fail first.
 
 ### Tests for User Story 3
 
-- [ ] T048 [P] [US3] Write failing unit tests for `validateAddress` (malformed, scheme, path, port, IP address, admin host) in `packages/services/site-content/src/validate-address.test.ts`
-- [ ] T049 [P] [US3] Write failing integration tests for refused addresses, two simultaneous saves of the same address, the default language rules, and the fixed site of a start page in `packages/adapters/payload-content/tests/integration/rules.test.ts`
-- [ ] T050 [P] [US3] Write failing integration tests showing that anonymous requests are refused on every collection, blocked endpoints return 404, and accounts lock after repeated failures in `apps/cms/tests/integration/access.test.ts`
-- [ ] T051 [P] [US3] Write failing integration tests showing that each action creates one audit record, that it holds no email address or field values, and that records can't be changed in `apps/cms/tests/integration/audit-log.test.ts`
-- [ ] T052 [P] [US3] Write failing end-to-end tests for signing in, saving a draft, publishing, adding a site, launching it and the site staying up while the CMS is stopped in `tests/e2e/admin.spec.ts`
+- [X] T048 [P] [US3] Write failing unit tests for `validateAddress` (malformed, scheme, path, port, IP address, admin host) in `packages/services/site-content/src/validate-address.test.ts`
+- [X] T049 [P] [US3] Write failing integration tests for refused addresses, two simultaneous saves of the same address, the default language rules, and the fixed site of a start page in `packages/adapters/payload-content/tests/integration/rules.test.ts`
+- [X] T050 [P] [US3] Write failing integration tests showing that anonymous requests are refused on every collection, blocked endpoints return 404, and accounts lock after repeated failures in `apps/cms/tests/integration/access.test.ts`
+- [X] T051 [P] [US3] Write failing integration tests showing that each action creates one audit record, that it holds no email address or field values, and that records can't be changed in `apps/cms/tests/integration/audit-log.test.ts`
+- [X] T052 [P] [US3] Write failing end-to-end tests for signing in, saving a draft, publishing, adding a site, launching it and the site staying up while the CMS is stopped in `tests/e2e/admin.spec.ts`
 
 ### Implementation for User Story 3
 
-- [ ] T053 [US3] Implement `validateAddress` in `packages/services/site-content/src/address.ts`
-- [ ] T054 [US3] Add clear messages for refused addresses, and the default language rule for sites with a published page, in `packages/adapters/payload-content/src/hooks/validate-site.ts`, enforcing `Site.addresses` and `Site.defaultLanguage` in data-model.md
-- [ ] T055 [US3] Require a complete default language when publishing, and refuse a changed site, in `packages/adapters/payload-content/src/hooks/validate-start-page.ts`, enforcing `Start page.site` in data-model.md
-- [ ] T056 [US3] Create the read-only `audit-log` collection in `packages/adapters/payload-content/src/collections/audit-log.ts` with the rules in data-model.md for `Audit record.actorId`, `Audit record.action`, `Audit record.collection`, `Audit record.documentId` and `Audit record.createdAt`
-- [ ] T057 [US3] Write audit records for sign-ins, sign-outs and changes, in the same transaction as the change, in `packages/adapters/payload-content/src/hooks/audit.ts`, and attach the hooks to the `sites`, `start-pages` and `users` collections
-- [ ] T058 [US3] Generate the migration for the audit log in `apps/cms/src/migrations/`
-- [ ] T059 [US3] Write a command that creates an administrator or resets a password, reading the password from a hidden prompt, in `apps/cms/scripts/admin.ts`, run by `pnpm admin:create` and `pnpm admin:reset-password`
-- [ ] T060 [US3] Check the admin interface in a browser under the script policy, and allow inline styles in `apps/cms/src/proxy.ts` only if it needs them, keeping the public policy strict (research.md R4)
-- [ ] T061 [US3] Emit `noindex` from `Site.launched` (data-model.md) in the page metadata in `apps/web/src/app/(site)/[lang]/`, and cover both states in `tests/e2e/public-site.spec.ts`
-- [ ] T062 [US3] Document administrator commands and adding a site in `README.md`
+- [X] T053 [US3] Implement `validateAddress` in `packages/services/site-content/src/address.ts`
+- [X] T054 [US3] Add clear messages for refused addresses, and the default language rule for sites with a published page, in `packages/adapters/payload-content/src/hooks/validate-site.ts`, enforcing `Site.addresses` and `Site.defaultLanguage` in data-model.md
+- [X] T055 [US3] Require a complete default language when publishing, and refuse a changed site, in `packages/adapters/payload-content/src/hooks/validate-start-page.ts`, enforcing `Start page.site` in data-model.md
+- [X] T056 [US3] Create the read-only `audit-log` collection in `packages/adapters/payload-content/src/collections/audit-log.ts` with the rules in data-model.md for `Audit record.actorId`, `Audit record.action`, `Audit record.collection`, `Audit record.documentId` and `Audit record.createdAt`
+- [X] T057 [US3] Write audit records for sign-ins, sign-outs and changes, in the same transaction as the change, in `packages/adapters/payload-content/src/hooks/audit.ts`, and attach the hooks to the `sites`, `start-pages` and `users` collections
+- [X] T058 [US3] Generate the migration for the audit log in `apps/cms/src/migrations/`
+- [X] T059 [US3] Write a command that creates an administrator or resets a password, reading the password from a hidden prompt, in `apps/cms/scripts/admin.ts`, run by `pnpm admin:create` and `pnpm admin:reset-password`
+- [X] T060 [US3] Check the admin interface in a browser under the script policy, and allow inline styles in `apps/cms/src/proxy.ts` only if it needs them, keeping the public policy strict (research.md R4)
+- [X] T061 [US3] Emit `noindex` from `Site.launched` (data-model.md) in the page metadata in `apps/web/src/app/(site)/[lang]/`, and cover both states in `tests/e2e/public-site.spec.ts`
+- [X] T062 [US3] Document administrator commands and adding a site in `README.md`
 
 **Checkpoint**: The Story 3 steps in quickstart.md pass, and so do T048-T052
 

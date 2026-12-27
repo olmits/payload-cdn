@@ -15,7 +15,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
-  use: { baseURL: `http://jdg.localhost:${WEB_PORT}` },
+  use: { baseURL: `http://jdg.localhost:${WEB_PORT}`, actionTimeout: 10_000 },
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
   webServer: [
     server('web', WEB_PORT, webEnv),

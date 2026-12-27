@@ -22,6 +22,8 @@
     "db:migrate": "pnpm --filter @repo/cms db:migrate",
     "db:migrate:create": "pnpm --filter @repo/cms db:migrate:create",
     "db:seed": "pnpm --filter @repo/cms db:seed",
+    "admin:create": "pnpm --filter @repo/cms admin:create",
+    "admin:reset-password": "pnpm --filter @repo/cms admin:reset-password",
     "generate": "pnpm --filter @repo/cms generate"
   },
   "devDependencies": {

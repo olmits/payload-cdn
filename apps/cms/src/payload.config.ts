@@ -18,10 +18,12 @@ export default buildConfig({
   telemetry: false,
   admin: {
     user: 'users',
+    // The standard setting asks gravatar.com for a picture, using a hash of the email address.
+    avatar: 'default',
     importMap: { baseDir: directory },
   },
   localization: payloadLanguages,
-  collections: createCollections({ secureCookies: env.https }),
+  collections: createCollections({ secureCookies: env.https, adminHost: env.adminHost }),
   db: postgresAdapter({
     pool: { connectionString: env.databaseUrl },
     // The schema changes only through committed migrations.
