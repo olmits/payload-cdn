@@ -141,7 +141,11 @@ private.
 **Alternatives considered**: CodeQL is a good option, but on private repositories it needs a paid plan. The
 repository's visibility was not checked.
 
-**To verify during implementation**: Dependabot's support for pnpm 12. Renovate is the alternative.
+**Verified**: GitHub's documentation lists pnpm 12 as supported by Dependabot, so Renovate isn't needed.
+
+**Install rules**: pnpm also refuses releases less than a day old, releases with weaker proof of origin than
+earlier ones, and indirect dependencies from outside the registry. `pino@9.14.0` is the one exemption. Its reason
+is in `pnpm-workspace.yaml`.
 
 ## R13. Interface components
 

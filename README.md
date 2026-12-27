@@ -50,10 +50,36 @@ of User Story 3 and doesn't exist yet.
 | `pnpm test:unit` | Runs fast tests without a database |
 | `pnpm test:integration` | Runs tests against PostgreSQL. Each file uses its own temporary database |
 | `pnpm test:e2e` | Runs browser tests. Needs `pnpm build` first |
+| `pnpm audit:check` | Looks for known high and critical vulnerabilities in dependencies |
 | `pnpm db:migrate:create <name>` | Creates a migration after a change to a collection |
 | `pnpm generate` | Updates generated Payload files after a change to a collection |
 
 Before the first `pnpm test:e2e`, run `pnpm exec playwright install chromium`.
+
+## Checks on GitHub
+
+Every pull request runs all checks above, plus a search for committed secrets, a code security scan and a check
+that generated files are current. Each check is its own job, so a failure names the broken rule. The checks also
+run every Monday, because new vulnerabilities appear without a code change. Dependabot proposes updates weekly.
+
+**Blocking a merge** has to be switched on once. In the GitHub repository, open Settings → Rules → Rulesets, create
+a branch ruleset for `main`, turn on "Require status checks to pass" and add every CI job. They can be picked after
+CI has run once. Until then, a failed check is visible but doesn't prevent merging.
+
+**When the dependency audit fails**, update the package. If no fix exists and the vulnerability doesn't affect
+this project, add an exception to `audit-exceptions.json`:
+
+```json
+[
+  {
+    "advisory": "GHSA-xxxx-xxxx-xxxx",
+    "reason": "Why it doesn't affect this project",
+    "expires": "2027-01-31"
+  }
+]
+```
+
+The check fails again after the expiry date, so the decision gets reviewed.
 
 ## Structure
 

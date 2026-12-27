@@ -117,15 +117,15 @@ fail first.
 
 **Independent Test**: Propose one compliant change and one failing change per gate in contracts/quality-gates.md
 
-- [ ] T039 [US2] Create `.github/workflows/ci.yml` with read-only permissions, actions pinned to commit hashes, frozen installs, and separate parallel jobs for type check, lint, boundaries, unit tests and build
-- [ ] T040 [US2] Add integration and end-to-end jobs with a PostgreSQL 18 service container to `.github/workflows/ci.yml`
-- [ ] T041 [US2] Add Gitleaks and Semgrep jobs to `.github/workflows/ci.yml`, with a rule against `dangerouslySetInnerHTML` in `.semgrep.yml`
-- [ ] T042 [P] [US2] Write failing tests for expired, valid and incomplete audit exceptions in `scripts/check-audit.test.ts`
-- [ ] T043 [US2] Implement the dependency audit with dated exceptions in `scripts/check-audit.ts` and `audit-exceptions.json`, and add its job to `.github/workflows/ci.yml`
-- [ ] T044 [US2] Add a job that regenerates Payload types and the import map and fails on any difference to `.github/workflows/ci.yml`
-- [ ] T045 [P] [US2] Configure weekly npm and GitHub Actions updates in `.github/dependabot.yml`, and confirm that it supports pnpm 12; use Renovate if it doesn't (research.md R12)
+- [X] T039 [US2] Create `.github/workflows/ci.yml` with read-only permissions, actions pinned to commit hashes, frozen installs, and separate parallel jobs for type check, lint, boundaries, unit tests and build
+- [X] T040 [US2] Add integration and end-to-end jobs with a PostgreSQL 18 service container to `.github/workflows/ci.yml`
+- [X] T041 [US2] Add Gitleaks and Semgrep jobs to `.github/workflows/ci.yml`, with a rule against `dangerouslySetInnerHTML` in `.semgrep.yml`
+- [X] T042 [P] [US2] Write failing tests for expired, valid and incomplete audit exceptions in `scripts/check-audit.test.ts`
+- [X] T043 [US2] Implement the dependency audit with dated exceptions in `scripts/check-audit.ts` and `audit-exceptions.json`, and add its job to `.github/workflows/ci.yml`
+- [X] T044 [US2] Add a job that regenerates Payload types and the import map and fails on any difference to `.github/workflows/ci.yml`
+- [X] T045 [P] [US2] Configure weekly npm and GitHub Actions updates in `.github/dependabot.yml`, and confirm that it supports pnpm 12; use Renovate if it doesn't (research.md R12)
 - [ ] T046 [US2] Prove each gate with the failing changes in contracts/quality-gates.md on throwaway branches, and record the results in `specs/001-project-skeleton/gate-results.md`
-- [ ] T047 [US2] Document `pnpm check`, audit exceptions and the GitHub branch protection step in `README.md`
+- [X] T047 [US2] Document `pnpm check`, audit exceptions and the GitHub branch protection step in `README.md`
 
 **Checkpoint**: A compliant change passes every job, and each failing change fails the matching job
 
