@@ -47,7 +47,7 @@ GraphQL is not exposed on any host. Every response carries `X-Robots-Tag: noinde
 
 | Header | Value |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'`; scripts by nonce with `strict-dynamic`; `style-src 'self'` on public hosts; `object-src 'none'`; `base-uri 'none'`; `frame-ancestors 'none'`; `form-action 'self'` |
+| `Content-Security-Policy` | `default-src 'self'`; scripts by nonce with `strict-dynamic`; `style-src 'self'` on public hosts, with inline styles allowed on the admin host; `object-src 'none'`; `base-uri 'none'`; `frame-ancestors 'none'`; `form-action 'self'` |
 | `Strict-Transport-Security` | Two years with subdomains, outside local development |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |

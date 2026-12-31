@@ -1,4 +1,4 @@
-# payload-cdn Constitution
+# payload-cms Constitution
 
 This constitution governs a multi-tenant content and tools platform maintained by one developer. One
 public application serves several independent sites, selected by domain. A separate Payload CMS manages
@@ -224,4 +224,4 @@ Every implementation plan MUST include:
   exceptions they define themselves; anything else requires an amendment.
 - **Compliance review**: Compliance MUST be checked when a plan is written and again before merge.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
+**Version**: 2.0.1 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27

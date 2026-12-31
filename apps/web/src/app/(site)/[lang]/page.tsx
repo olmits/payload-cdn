@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${page.title} | ${site.name}`,
     description: page.description,
+    ...(!site.launched && { robots: { index: false } }),
     alternates: { canonical: siteUrl(site, `/${language}`), languages: alternates },
   }
 }

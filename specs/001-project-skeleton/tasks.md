@@ -117,15 +117,15 @@ fail first.
 
 **Independent Test**: Propose one compliant change and one failing change per gate in contracts/quality-gates.md
 
-- [ ] T039 [US2] Create `.github/workflows/ci.yml` with read-only permissions, actions pinned to commit hashes, frozen installs, and separate parallel jobs for type check, lint, boundaries, unit tests and build
-- [ ] T040 [US2] Add integration and end-to-end jobs with a PostgreSQL 18 service container to `.github/workflows/ci.yml`
-- [ ] T041 [US2] Add Gitleaks and Semgrep jobs to `.github/workflows/ci.yml`, with a rule against `dangerouslySetInnerHTML` in `.semgrep.yml`
-- [ ] T042 [P] [US2] Write failing tests for expired, valid and incomplete audit exceptions in `scripts/check-audit.test.ts`
-- [ ] T043 [US2] Implement the dependency audit with dated exceptions in `scripts/check-audit.ts` and `audit-exceptions.json`, and add its job to `.github/workflows/ci.yml`
-- [ ] T044 [US2] Add a job that regenerates Payload types and the import map and fails on any difference to `.github/workflows/ci.yml`
-- [ ] T045 [P] [US2] Configure weekly npm and GitHub Actions updates in `.github/dependabot.yml`, and confirm that it supports pnpm 12; use Renovate if it doesn't (research.md R12)
+- [X] T039 [US2] Create `.github/workflows/ci.yml` with read-only permissions, actions pinned to commit hashes, frozen installs, and separate parallel jobs for type check, lint, boundaries, unit tests and build
+- [X] T040 [US2] Add integration and end-to-end jobs with a PostgreSQL 18 service container to `.github/workflows/ci.yml`
+- [X] T041 [US2] Add Gitleaks and Semgrep jobs to `.github/workflows/ci.yml`, with a rule against `dangerouslySetInnerHTML` in `.semgrep.yml`
+- [X] T042 [P] [US2] Write failing tests for expired, valid and incomplete audit exceptions in `scripts/check-audit.test.ts`
+- [X] T043 [US2] Implement the dependency audit with dated exceptions in `scripts/check-audit.ts` and `audit-exceptions.json`, and add its job to `.github/workflows/ci.yml`
+- [X] T044 [US2] Add a job that regenerates Payload types and the import map and fails on any difference to `.github/workflows/ci.yml`
+- [X] T045 [P] [US2] Configure weekly npm and GitHub Actions updates in `.github/dependabot.yml`, and confirm that it supports pnpm 12; use Renovate if it doesn't (research.md R12)
 - [ ] T046 [US2] Prove each gate with the failing changes in contracts/quality-gates.md on throwaway branches, and record the results in `specs/001-project-skeleton/gate-results.md`
-- [ ] T047 [US2] Document `pnpm check`, audit exceptions and the GitHub branch protection step in `README.md`
+- [X] T047 [US2] Document `pnpm check`, audit exceptions and the GitHub branch protection step in `README.md`
 
 **Checkpoint**: A compliant change passes every job, and each failing change fails the matching job
 
@@ -139,24 +139,24 @@ fail first.
 
 ### Tests for User Story 3
 
-- [ ] T048 [P] [US3] Write failing unit tests for `validateAddress` (malformed, scheme, path, port, IP address, admin host) in `packages/services/site-content/src/validate-address.test.ts`
-- [ ] T049 [P] [US3] Write failing integration tests for refused addresses, two simultaneous saves of the same address, the default language rules, and the fixed site of a start page in `packages/adapters/payload-content/tests/integration/rules.test.ts`
-- [ ] T050 [P] [US3] Write failing integration tests showing that anonymous requests are refused on every collection, blocked endpoints return 404, and accounts lock after repeated failures in `apps/cms/tests/integration/access.test.ts`
-- [ ] T051 [P] [US3] Write failing integration tests showing that each action creates one audit record, that it holds no email address or field values, and that records can't be changed in `apps/cms/tests/integration/audit-log.test.ts`
-- [ ] T052 [P] [US3] Write failing end-to-end tests for signing in, saving a draft, publishing, adding a site, launching it and the site staying up while the CMS is stopped in `tests/e2e/admin.spec.ts`
+- [X] T048 [P] [US3] Write failing unit tests for `validateAddress` (malformed, scheme, path, port, IP address, admin host) in `packages/services/site-content/src/validate-address.test.ts`
+- [X] T049 [P] [US3] Write failing integration tests for refused addresses, two simultaneous saves of the same address, the default language rules, and the fixed site of a start page in `packages/adapters/payload-content/tests/integration/rules.test.ts`
+- [X] T050 [P] [US3] Write failing integration tests showing that anonymous requests are refused on every collection, blocked endpoints return 404, and accounts lock after repeated failures in `apps/cms/tests/integration/access.test.ts`
+- [X] T051 [P] [US3] Write failing integration tests showing that each action creates one audit record, that it holds no email address or field values, and that records can't be changed in `apps/cms/tests/integration/audit-log.test.ts`
+- [X] T052 [P] [US3] Write failing end-to-end tests for signing in, saving a draft, publishing, adding a site, launching it and the site staying up while the CMS is stopped in `tests/e2e/admin.spec.ts`
 
 ### Implementation for User Story 3
 
-- [ ] T053 [US3] Implement `validateAddress` in `packages/services/site-content/src/address.ts`
-- [ ] T054 [US3] Add clear messages for refused addresses, and the default language rule for sites with a published page, in `packages/adapters/payload-content/src/hooks/validate-site.ts`, enforcing `Site.addresses` and `Site.defaultLanguage` in data-model.md
-- [ ] T055 [US3] Require a complete default language when publishing, and refuse a changed site, in `packages/adapters/payload-content/src/hooks/validate-start-page.ts`, enforcing `Start page.site` in data-model.md
-- [ ] T056 [US3] Create the read-only `audit-log` collection in `packages/adapters/payload-content/src/collections/audit-log.ts` with the rules in data-model.md for `Audit record.actorId`, `Audit record.action`, `Audit record.collection`, `Audit record.documentId` and `Audit record.createdAt`
-- [ ] T057 [US3] Write audit records for sign-ins, sign-outs and changes, in the same transaction as the change, in `packages/adapters/payload-content/src/hooks/audit.ts`, and attach the hooks to the `sites`, `start-pages` and `users` collections
-- [ ] T058 [US3] Generate the migration for the audit log in `apps/cms/src/migrations/`
-- [ ] T059 [US3] Write a command that creates an administrator or resets a password, reading the password from a hidden prompt, in `apps/cms/scripts/admin.ts`, run by `pnpm admin:create` and `pnpm admin:reset-password`
-- [ ] T060 [US3] Check the admin interface in a browser under the script policy, and allow inline styles in `apps/cms/src/proxy.ts` only if it needs them, keeping the public policy strict (research.md R4)
-- [ ] T061 [US3] Emit `noindex` from `Site.launched` (data-model.md) in the page metadata in `apps/web/src/app/(site)/[lang]/`, and cover both states in `tests/e2e/public-site.spec.ts`
-- [ ] T062 [US3] Document administrator commands and adding a site in `README.md`
+- [X] T053 [US3] Implement `validateAddress` in `packages/services/site-content/src/address.ts`
+- [X] T054 [US3] Add clear messages for refused addresses, and the default language rule for sites with a published page, in `packages/adapters/payload-content/src/hooks/validate-site.ts`, enforcing `Site.addresses` and `Site.defaultLanguage` in data-model.md
+- [X] T055 [US3] Require a complete default language when publishing, and refuse a changed site, in `packages/adapters/payload-content/src/hooks/validate-start-page.ts`, enforcing `Start page.site` in data-model.md
+- [X] T056 [US3] Create the read-only `audit-log` collection in `packages/adapters/payload-content/src/collections/audit-log.ts` with the rules in data-model.md for `Audit record.actorId`, `Audit record.action`, `Audit record.collection`, `Audit record.documentId` and `Audit record.createdAt`
+- [X] T057 [US3] Write audit records for sign-ins, sign-outs and changes, in the same transaction as the change, in `packages/adapters/payload-content/src/hooks/audit.ts`, and attach the hooks to the `sites`, `start-pages` and `users` collections
+- [X] T058 [US3] Generate the migration for the audit log in `apps/cms/src/migrations/`
+- [X] T059 [US3] Write a command that creates an administrator or resets a password, reading the password from a hidden prompt, in `apps/cms/scripts/admin.ts`, run by `pnpm admin:create` and `pnpm admin:reset-password`
+- [X] T060 [US3] Check the admin interface in a browser under the script policy, and allow inline styles in `apps/cms/src/proxy.ts` only if it needs them, keeping the public policy strict (research.md R4)
+- [X] T061 [US3] Emit `noindex` from `Site.launched` (data-model.md) in the page metadata in `apps/web/src/app/(site)/[lang]/`, and cover both states in `tests/e2e/public-site.spec.ts`
+- [X] T062 [US3] Document administrator commands and adding a site in `README.md`
 
 **Checkpoint**: The Story 3 steps in quickstart.md pass, and so do T048-T052
 

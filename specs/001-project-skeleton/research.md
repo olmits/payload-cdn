@@ -59,8 +59,9 @@ admin paths on a public host returned 404, and every script tag carried the nonc
 
 **Alternatives considered**: A site lookup in the proxy would add a query to every request, including assets.
 
-**To verify during implementation**: the Payload admin interface under the script policy. It may need inline
-styles; if so, allow them on the admin host only.
+**Verified**: the Payload interface works under the strict script policy, but its menus and text editor need
+inline styles. They are allowed in `apps/cms` only. Payload's default Gravatar pictures are switched off, because
+they would send a hash of the administrator's email address to another company.
 
 ## R5. Tenancy
 
@@ -112,6 +113,9 @@ first-user and forgotten-password endpoints are blocked.
 gain an account without a password. Payload logs emails to the console when no email service is set up, which
 would put reset links in logs.
 
+A locked account opens again after ten minutes. Unlocking by hand is switched off, because Payload offers no hook
+to record it in the audit log. A password reset also removes the lock and ends every session of the account.
+
 **Alternatives considered**: An external identity provider would add multi-factor sign-in, but the choice
 depends on hosting.
 
@@ -141,7 +145,11 @@ private.
 **Alternatives considered**: CodeQL is a good option, but on private repositories it needs a paid plan. The
 repository's visibility was not checked.
 
-**To verify during implementation**: Dependabot's support for pnpm 12. Renovate is the alternative.
+**Verified**: GitHub's documentation lists pnpm 12 as supported by Dependabot, so Renovate isn't needed.
+
+**Install rules**: pnpm also refuses releases less than a day old, releases with weaker proof of origin than
+earlier ones, and indirect dependencies from outside the registry. `pino@9.14.0` is the one exemption. Its reason
+is in `pnpm-workspace.yaml`.
 
 ## R13. Interface components
 

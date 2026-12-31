@@ -41,7 +41,7 @@ for (const path of [
   })
 }
 
-for (const path of ['/api/sites', '/api/start-pages', '/api/users']) {
+for (const path of ['/api/sites', '/api/start-pages', '/api/users', '/api/audit-log']) {
   test(`${path} refuses visitors who are not signed in`, async () => {
     expect((await sendToCms(ADMIN, path)).status).toBe(403)
   })

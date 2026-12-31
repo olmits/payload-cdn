@@ -14,7 +14,8 @@ its gate. Independent jobs run in parallel.
 | Production build | `pnpm build` | Import a module that doesn't exist |
 | Secret scanning | CI job (Gitleaks) | Commit a fake private key |
 | SAST | CI job (Semgrep) | Use `dangerouslySetInnerHTML` with content |
-| Dependency audit | `pnpm audit --audit-level high` | Add a package version with a known high vulnerability |
+| Generated files | `pnpm generate`, then no difference in Git | Add a field to a collection without `pnpm generate` |
+| Dependency audit | `pnpm audit:check` | Add a package version with a known high vulnerability |
 
 `pnpm check` runs every gate that has a local command except the end-to-end tests, which have their own
 command because they need a running application.

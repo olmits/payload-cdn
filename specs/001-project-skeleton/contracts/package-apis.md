@@ -21,7 +21,7 @@ Imports nothing.
 function parseSettings(shape, source): Settings   // errors name settings, never values
 function exitOnInvalidSettings(load: () => unknown): void
 const settingTypes
-function createSecurityHeaders(options: { nonce: string; https: boolean; development: boolean }):
+function createSecurityHeaders(options: { nonce: string; https: boolean; development: boolean; inlineStyles?: boolean }):
   [string, string][]
 ```
 
@@ -49,6 +49,8 @@ interface SiteContentPort<Body> {
 }
 
 function normalizeAddress(hostHeader: string): string | null
+type AddressResult = { ok: true; address: string }
+  | { ok: false; reason: 'malformed' | 'ip-address' | 'admin-host' }
 function validateAddress(input: string, adminHost: string): AddressResult
 
 function resolveSite<Body>(port: SiteContentPort<Body>, hostHeader: string): Promise<Site | null>
@@ -62,7 +64,7 @@ Imports `@repo/i18n` only. `Body` is generic so that the service never depends o
 ## `@repo/payload-content` (adapter)
 
 ```ts
-function createCollections(options: { secureCookies: boolean }): CollectionConfig[]
+function createCollections(options: { secureCookies: boolean; adminHost: string }): CollectionConfig[]
 function createSiteContentAdapter(payload: Payload): SiteContentPort<RichTextBody>
 type RichTextBody
 function isAllowedLink(url: unknown): url is string

@@ -10,6 +10,7 @@ export function proxy(request: NextRequest): NextResponse {
     nonce: btoa(crypto.randomUUID()),
     https: getEnv().https,
     development: process.env.NODE_ENV === 'development',
+    inlineStyles: true,
   })
   const response = route(request, securityHeaders)
   for (const [name, value] of securityHeaders) response.headers.set(name, value)

@@ -58,6 +58,13 @@ for (const path of ['/de', '/fr', '/PL', '/pl/missing', '/admin', '/admin/login'
   })
 }
 
+test('search engines are asked to ignore a site that is not launched', async ({ page }) => {
+  for (const path of ['/pl', '/uk']) {
+    await page.goto(path)
+    await expect(page.locator('head meta[name=robots]')).toHaveAttribute('content', 'noindex')
+  }
+})
+
 test('an unknown host gets the same answer for every path and learns nothing', async () => {
   const visibleText = (html: string) =>
     html

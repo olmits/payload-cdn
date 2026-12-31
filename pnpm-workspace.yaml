@@ -5,8 +5,19 @@ packages:
 # Exact versions, so an update is always a visible change.
 savePrefix: ""
 
-# Skip versions published less than a day ago. Most malicious releases are caught within hours.
-minimumReleaseAge: 1440
+# Skip versions published less than a day ago. Most malicious releases are caught within hours, and a longer
+# wait would also delay security fixes. Dependabot waits seven days for routine updates.
+minimumReleaseAge: 1440 # nosemgrep: package_managers.pnpm.pnpm-missing-minimum-release-age.pnpm-minimum-release-age
+
+# Refuse a version that was published with weaker proof of origin than earlier ones.
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  # Used by Payload. A maintainer published this backport by hand instead of through GitHub Actions. Checked on
+  # 2026-12-27: it matches the GitHub release, and the code differs from 9.13.1 only as the notes say.
+  - pino@9.14.0
+
+# Refuse indirect dependencies that come from Git or a plain web address instead of the registry.
+blockExoticSubdeps: true
 
 # Install scripts are blocked unless a package is listed here.
 allowBuilds:

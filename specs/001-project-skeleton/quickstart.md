@@ -48,7 +48,7 @@ For SC-001, time the setup on a clean checkout. The limit is 15 minutes.
 
 ## Story 3: manage sites
 
-Sign in at `http://admin.localhost:3001/admin`.
+Create an account with `pnpm admin:create`, then sign in at `http://admin.localhost:3001/admin`.
 
 | Step | Expected |
 |---|---|

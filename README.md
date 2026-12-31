@@ -1,4 +1,4 @@
-# payload-cdn
+# payload-cms
 
 Several independent websites served by one public application, chosen by domain. Their content is managed in a
 separate [Payload](https://payloadcms.com) CMS. The first site will offer tax calculators for sole proprietors (JDG) in
@@ -32,9 +32,33 @@ pnpm dev                       # both applications
 Open <http://jdg.localhost:3000>. Current Chrome, Firefox and Edge open `*.localhost` addresses without extra
 setup. For other tools, add the address to `/etc/hosts`.
 
-The administration area is at <http://admin.localhost:3001/admin>. Its "create first user" form is switched off
-on purpose, so that a stranger can't claim the first account. The command that creates administrators is part
-of User Story 3 and doesn't exist yet.
+## Administration
+
+Create the first administrator, then sign in at <http://admin.localhost:3001/admin>:
+
+```bash
+pnpm admin:create
+```
+
+The command asks for an email address and a password of at least 15 characters. If you forget the password, run
+`pnpm admin:reset-password`. It also ends all sessions of that account and removes a lock. After five wrong
+passwords, an account is locked for ten minutes.
+
+The "create first user" form and password reset links are switched off on purpose, so that a stranger can't claim
+the first account. Signed-in administrators can add others under Users.
+
+**Adding a site**
+
+1. Under Sites, create a site with a name, at least one address, its languages and a default language. Enter
+   addresses without `https://` or a port, such as `example.pl`. Locally, use an address like `second.localhost`.
+2. Under Start Pages, create a page for that site. Choose the language at the top right, and fill in the title,
+   description and body. The default language must be complete before you can publish. Other languages appear on
+   the site once they are complete.
+3. Publish. The site is reachable at once, for example at `http://second.localhost:3000`, but asks search engines
+   to ignore it.
+4. When the site is ready, turn on Launched.
+
+The audit log lists who signed in or changed something, by user ID. "system" stands for a command.
 
 ## Commands
 
@@ -50,10 +74,38 @@ of User Story 3 and doesn't exist yet.
 | `pnpm test:unit` | Runs fast tests without a database |
 | `pnpm test:integration` | Runs tests against PostgreSQL. Each file uses its own temporary database |
 | `pnpm test:e2e` | Runs browser tests. Needs `pnpm build` first |
+| `pnpm audit:check` | Looks for known high and critical vulnerabilities in dependencies |
+| `pnpm admin:create` | Creates an administrator |
+| `pnpm admin:reset-password` | Sets a new password for an administrator |
 | `pnpm db:migrate:create <name>` | Creates a migration after a change to a collection |
 | `pnpm generate` | Updates generated Payload files after a change to a collection |
 
 Before the first `pnpm test:e2e`, run `pnpm exec playwright install chromium`.
+
+## Checks on GitHub
+
+Every pull request runs all checks above, plus a search for committed secrets, a code security scan and a check
+that generated files are current. Each check is its own job, so a failure names the broken rule. The checks also
+run every Monday, because new vulnerabilities appear without a code change. Dependabot proposes updates weekly.
+
+**Blocking a merge** has to be switched on once. In the GitHub repository, open Settings → Rules → Rulesets, create
+a branch ruleset for `main`, turn on "Require status checks to pass" and add every CI job. They can be picked after
+CI has run once. Until then, a failed check is visible but doesn't prevent merging.
+
+**When the dependency audit fails**, update the package. If no fix exists and the vulnerability doesn't affect
+this project, add an exception to `audit-exceptions.json`:
+
+```json
+[
+  {
+    "advisory": "GHSA-xxxx-xxxx-xxxx",
+    "reason": "Why it doesn't affect this project",
+    "expires": "2027-01-31"
+  }
+]
+```
+
+The check fails again after the expiry date, so the decision gets reviewed.
 
 ## Structure
 
@@ -89,3 +141,4 @@ The sites collect no personal data from visitors.
 For administrators, the CMS stores an email address, a hashed password and session times. They are used
 only for sign-in and to protect accounts. The legal basis is legitimate interest in keeping the administration
 area secure (GDPR Article 6(1)(f)). Data is deleted together with the account.
+The audit log keeps only the user ID.

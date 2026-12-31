@@ -40,7 +40,7 @@ beforeAll(async () => {
   stop = started.stop
   port = createSiteContentAdapter(payload)
 
-  siteIds.first = await createSite('First', 'First.localhost:3000')
+  siteIds.first = await createSite('First', 'First.localhost')
   siteIds.second = await createSite('Second', 'second.localhost')
   siteIds.empty = await createSite('Empty', 'empty.localhost')
   firstPageId = await publishPage(siteIds.first, 'First')

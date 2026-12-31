@@ -1,4 +1,4 @@
-export { normalizeAddress } from './address'
+export { type AddressResult, normalizeAddress, validateAddress } from './address'
 export {
   getDefaultLanguagePath,
   getStartPage,

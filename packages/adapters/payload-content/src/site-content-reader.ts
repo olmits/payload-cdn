@@ -35,7 +35,8 @@ export async function createSiteContentReader(options: {
       graphQL: { disable: true },
       typescript: { autoGenerate: false },
       localization: payloadLanguages,
-      collections: createCollections({ secureCookies: true }),
+      // These options matter only for signing in and saving, which never happen here.
+      collections: createCollections({ secureCookies: true, adminHost: '' }),
       db: postgresAdapter({ pool: { connectionString: options.databaseUrl }, push: false }),
     }),
   })

@@ -7,7 +7,7 @@ const serverUrl =
 
 function databaseUrl(credentials?: { username: string; password: string }): string {
   const url = new URL(serverUrl)
-  url.pathname = '/payload_cdn_e2e'
+  url.pathname = '/payload_cms_e2e'
   return Object.assign(url, credentials).href
 }
 
@@ -25,6 +25,14 @@ export const webEnv = {
   DATABASE_URL: readerUrl,
   PUBLIC_SCHEME: 'http',
   PUBLIC_PORT: String(WEB_PORT),
+}
+
+/** The admin tests run their own CMS, so that they can stop it. */
+export const STOPPABLE_CMS_PORT = 3103
+
+export const administrator = {
+  email: 'admin@example.com',
+  password: 'end-to-end-test-password',
 }
 
 export const maintenanceUrl = serverUrl
