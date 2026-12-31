@@ -1,144 +1,150 @@
 # payload-cms
 
-Several independent websites served by one public application, chosen by domain. Their content is managed in a
-separate [Payload](https://payloadcms.com) CMS. The first site will offer tax calculators for sole proprietors (JDG) in
-Poland.
+This document describes what the product is for, how it should work and why it exists as a business. It is the
+starting point for a new implementation: the repository contains no code yet.
 
-## Prerequisites
+## The product in short
 
-- Node.js 24 (24.22.3 or later). With nvm, run `nvm install`.
-- pnpm 12. With Corepack, run `corepack enable pnpm`, and the right version is used automatically.
-- Docker, running
-- Ports 3000, 3001 and 5432 free
+A platform that runs several independent websites from one public application. The address a visitor opens decides
+which site they see. The content of all sites is managed in one separate administration area, built on
+[Payload](https://payloadcms.com).
 
-## Setup
+The first site offers tax calculators for sole proprietors (JDG, *jednoosobowa działalność gospodarcza*) in
+Poland. A separate invoicing application is planned later.
 
-```bash
-pnpm install --frozen-lockfile
-cp apps/web/.env.example apps/web/.env
-cp apps/cms/.env.example apps/cms/.env
-```
+## Business intention
 
-Set `PAYLOAD_SECRET` in `apps/cms/.env` to the output of `openssl rand -hex 32`. The other values work as they
-are. Then:
+### The problem
 
-```bash
-docker compose up -d --wait    # PostgreSQL
-pnpm db:migrate                # create the tables and the read-only database user
-pnpm db:seed                   # add a sample site
-pnpm dev                       # both applications
-```
+Sole proprietors in Poland have to choose between forms of taxation and understand what they will owe. A wrong
+choice costs them money, and errors in a calculation are hard to notice. The rules apply to everyone who runs a
+business in Poland, including people who are not fluent in Polish.
 
-Open <http://jdg.localhost:3000>. Current Chrome, Firefox and Edge open `*.localhost` addresses without extra
-setup. For other tools, add the address to `/etc/hosts`.
+### Who it is for
 
-## Administration
+- **Visitors**: sole proprietors in Poland, and people planning to become one. The first site addresses them in
+  Polish and Ukrainian.
+- **Administrator**: the owner, who runs all sites alone.
 
-Create the first administrator, then sign in at <http://admin.localhost:3001/admin>:
+### What it offers them
 
-```bash
-pnpm admin:create
-```
+- Simple tools that help compare forms of taxation.
+- Results they can check: each one states its tax year, and the rates behind it come from official sources.
+- Privacy: the income and tax details they enter never leave their browser.
+- Their own language, on every page.
 
-The command asks for an email address and a password of at least 15 characters. If you forget the password, run
-`pnpm admin:reset-password`. It also ends all sessions of that account and removes a lock. After five wrong
-passwords, an account is locked for ten minutes.
+### How it reaches people and earns money
 
-The "create first user" form and password reset links are switched off on purpose, so that a stranger can't claim
-the first account. Signed-in administrators can add others under Users.
+- **Search engines** are the main source of visitors. Pages therefore have to be fast, useful and easy to index.
+- **Affiliate links** are the expected source of income. They are always labelled, never change a result and are
+  never presented as a neutral ranking. Visitors return to a calculator only if they trust it.
+- **More sites** can be added at little extra cost, because they share one application and one administration area.
+- **Invoicing** is a later product for a similar audience. It can reuse the tax rules.
 
-**Adding a site**
+### What limits it
 
-1. Under Sites, create a site with a name, at least one address, its languages and a default language. Enter
-   addresses without `https://` or a port, such as `example.pl`. Locally, use an address like `second.localhost`.
-2. Under Start Pages, create a page for that site. Choose the language at the top right, and fill in the title,
-   description and body. The default language must be complete before you can publish. Other languages appear on
-   the site once they are complete.
-3. Publish. The site is reachable at once, for example at `http://second.localhost:3000`, but asks search engines
-   to ignore it.
-4. When the site is ready, turn on Launched.
+One person develops, runs and pays for everything. So:
 
-The audit log lists who signed in or changed something, by user ID. "system" stands for a command.
+- Every feature must give a visitor something useful. Platform work waits until a site needs it.
+- Fewer moving parts are better than more.
+- Features must not cause AI costs while running.
 
-## Commands
+## How it should work
 
-| Command | What it does |
+### For visitors
+
+1. A visitor opens a site's address, such as `example.pl`, and is redirected to its default language, such as
+   `example.pl/pl`. Every page address starts with a language.
+2. They see that site's start page and can switch between the languages the page is available in.
+3. They open a calculator, enter their figures and see the result at once. It shows the tax year it applies to and
+   a notice that it is not tax advice.
+
+Rules:
+
+- A site never shows content or drafts of another site.
+- An address that belongs to no site returns "not found" and reveals nothing about existing sites.
+- If a page isn't translated into a language, that language isn't offered. Text from another language is never
+  shown in its place.
+- Public sites keep working while the administration area is down.
+
+### For the administrator
+
+1. They sign in to the administration area, which has its own address and can't be reached through a public site.
+2. They add a site with a name, one or more addresses, its languages and a default language. This needs no new
+   release.
+3. They write the site's start page in each language, save drafts and publish when ready. Visitors see the change
+   within a minute.
+4. A new site can be opened by anyone who has the address, but asks search engines to ignore it. When it is ready,
+   the administrator marks it as launched.
+
+Rules:
+
+- There is one role, the administrator, who manages users and all sites.
+- An address can belong to only one site.
+- A page can be published only when its text in the site's default language is complete.
+- Sign-ins and changes are recorded with a user ID and no other personal data.
+- A stranger must never be able to create the first administrator account.
+
+### Main concepts
+
+| Concept | Meaning |
 |---|---|
-| `pnpm dev` | Runs both applications and reloads on changes |
-| `pnpm --filter @repo/web dev` | Runs only the public sites. Use `@repo/cms` for the CMS |
-| `pnpm start` | Builds and runs the production version of both |
-| `pnpm check` | Runs every check below except the end-to-end tests |
-| `pnpm typecheck` | Checks types |
-| `pnpm lint`, `pnpm lint:fix` | Checks or fixes formatting and code problems |
-| `pnpm boundaries` | Checks the rules for imports between packages |
-| `pnpm test:unit` | Runs fast tests without a database |
-| `pnpm test:integration` | Runs tests against PostgreSQL. Each file uses its own temporary database |
-| `pnpm test:e2e` | Runs browser tests. Needs `pnpm build` first |
-| `pnpm audit:check` | Looks for known high and critical vulnerabilities in dependencies |
-| `pnpm admin:create` | Creates an administrator |
-| `pnpm admin:reset-password` | Sets a new password for an administrator |
-| `pnpm db:migrate:create <name>` | Creates a migration after a change to a collection |
-| `pnpm generate` | Updates generated Payload files after a change to a collection |
+| Site | An independent public website with a name, addresses, languages, a default language and a launch status |
+| Start page | The home page of one site: a title, a description and body text per language, as a draft or published |
+| Calculator | A tool on a site that turns a visitor's figures into a result, using versioned tax rules |
+| Tax rule | A rate, threshold or limit with the date it takes effect and its official source |
+| Administrator | A person who signs in and manages users and all sites |
+| Audit record | Who did what, and when |
 
-Before the first `pnpm test:e2e`, run `pnpm exec playwright install chromium`.
+## Principles to keep
 
-## Checks on GitHub
+**Correct calculations**
 
-Every pull request runs all checks above, plus a search for committed secrets, a code security scan and a check
-that generated files are current. Each check is its own job, so a failure names the broken rule. The checks also
-run every Monday, because new vulnerabilities appear without a code change. Dependabot proposes updates weekly.
+- Tax rates, thresholds and limits live in code, not in the CMS. Each has an effective date and an official source.
+- Formulas are tested before they are written, and don't depend on any framework.
+- Money is never calculated with floating-point numbers.
 
-**Blocking a merge** has to be switched on once. In the GitHub repository, open Settings → Rules → Rulesets, create
-a branch ruleset for `main`, turn on "Require status checks to pass" and add every CI job. They can be picked after
-CI has run once. Until then, a failed check is visible but doesn't prevent merging.
+**Privacy**
 
-**When the dependency audit fails**, update the package. If no fix exists and the vulnerability doesn't affect
-this project, add an exception to `audit-exceptions.json`:
+- What visitors enter into a calculator stays in the browser. It never reaches analytics or logs.
+- Personal data is collected only when necessary, with a documented GDPR legal basis.
 
-```json
-[
-  {
-    "advisory": "GHSA-xxxx-xxxx-xxxx",
-    "reason": "Why it doesn't affect this project",
-    "expires": "2027-01-31"
-  }
-]
-```
+**Security**
 
-The check fails again after the expiry date, so the decision gets reviewed.
+- Public sites and the administration area are separate applications on separate hosts. The public one can read
+  site content but can't change anything or see administrator accounts.
+- Access is denied unless it is explicitly allowed.
+- Invoicing will be a separate application with its own database.
 
-## Structure
+**Quality for every visitor**
 
-```text
-apps/web                          Public sites
-apps/cms                          Payload: administration area, API and database migrations
-packages/services/site-content    Rules for addresses, languages and start pages
-packages/adapters/payload-content Collections, and the only code that reads content for visitors
-packages/shared/config            Settings checks and security headers
-packages/shared/i18n              Languages and interface text
-tests/e2e                         Browser tests with both applications running
-```
+- Public pages meet WCAG 2.2 AA.
+- Polish, Ukrainian, English, Spanish and German are supported. Each site chooses which of them it offers, and
+  every feature ships in all languages of its site.
+- Main content appears within 2.5 seconds, and the layout doesn't jump.
 
-The two applications are deployed separately and share one database. The public one connects as a user that can
-only read site content, so it keeps working while the CMS is down and can't change anything. After adding a
-collection with public content, add its tables to `publicTables` in the adapter and run `pnpm db:migrate`.
+## Scope
 
-Release a migration that adds something with the CMS first, then release the public sites. Remove a column only
-after the public sites stopped using it.
+| Stage | Contents |
+|---|---|
+| First | One site for sole proprietors in Poland, in Polish and Ukrainian, with its first tax calculator |
+| Later | More calculators, articles, affiliate links, analytics, more sites, invoicing |
+| Not planned yet | Visitor accounts, editors limited to certain sites, contact forms |
 
-The full rules are in the
-[constitution](.specify/memory/constitution.md).
+Before the first public release, the platform also needs multi-factor sign-in or an equivalent protection for the
+administration area, limits on sign-in attempts, encryption, tested backups and a plan for security incidents.
 
-## Settings
+## Open questions
 
-Each application has an `.env.example` that lists and explains its settings. It doesn't start when one is missing or invalid.
-It names the setting but never shows its value.
+- Which calculator comes first, and which forms of taxation does it compare?
+- Which domain and brand does the first site use?
+- Which affiliate partners fit the audience?
+- How is success measured, for example by visitors, completed calculations or affiliate income?
+- Where will the platform be hosted?
+- Which sites follow the first one?
 
-## Personal data
+## Earlier implementation
 
-The sites collect no personal data from visitors.
-
-For administrators, the CMS stores an email address, a hashed password and session times. They are used
-only for sign-in and to protect accounts. The legal basis is legitimate interest in keeping the administration
-area secure (GDPR Article 6(1)(f)). Data is deleted together with the account.
-The audit log keeps only the user ID.
+A first version existed before this reset: sites, start pages, the administration area and automated checks, but no
+calculator. Its code, specification and technical decisions are in the Git history at commit `7d87f75`, on the
+branch `001-project-skeleton`.
